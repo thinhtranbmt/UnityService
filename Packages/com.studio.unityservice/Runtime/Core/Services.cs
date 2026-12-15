@@ -12,6 +12,8 @@ namespace UnityService
         static IRemoteConfigService _rc;
         static IPushService _push;
         static ICrashService _crash;
+        static List<IAnalyticsSink> _sinks = new List<IAnalyticsSink>();
+        static AnalyticsHub _analytics = new AnalyticsHub();
         static bool _initStarted;
         static readonly List<Action> _pendingReady = new List<Action>();
 
@@ -19,6 +21,8 @@ namespace UnityService
         public static IIapService Iap => IsInitialized && _iap != null ? _iap : NullIap.Instance;
         public static IRemoteConfigService RemoteConfig => IsInitialized && _rc != null ? _rc : NullRemoteConfig.Instance;
         public static IPushService Push => IsInitialized && _push != null ? _push : NullPush.Instance;
+
+        public static AnalyticsHub Analytics => _analytics;
 
         public static bool IsInitialized { get; private set; }
         public static event Action OnInitialized;
@@ -46,9 +50,12 @@ namespace UnityService
             _rc = ModuleRegistry.RemoteConfig?.Invoke();
             _push = ModuleRegistry.Push?.Invoke();
             _crash = ModuleRegistry.Crash?.Invoke();
+            _sinks = new List<IAnalyticsSink>();
+            foreach (var f in ModuleRegistry.AnalyticsSinks) { var s = f(); if (s != null) _sinks.Add(s); }
 
             var steps = new List<Action<Action<bool>>>();
             if (_crash != null) steps.Add(_crash.Initialize);
+            foreach (var sink in _sinks) steps.Add(sink.Initialize);
             if (_rc != null) steps.Add(_rc.Initialize);
             if (_push != null) steps.Add(_push.Initialize);
             if (_iap != null) steps.Add(cb => _iap.Initialize(Settings.iapProducts, cb));
@@ -77,6 +84,7 @@ namespace UnityService
         static void Finish()
         {
             IsInitialized = true;
+            _analytics.Attach(_sinks);
             var ready = _pendingReady.ToArray();
             _pendingReady.Clear();
             foreach (var r in ready) r();
@@ -86,6 +94,7 @@ namespace UnityService
         internal static void ResetForTests()
         {
             _ads = null; _iap = null; _rc = null; _push = null; _crash = null;
+            _sinks = new List<IAnalyticsSink>(); _analytics = new AnalyticsHub();
             _initStarted = false; IsInitialized = false; OnInitialized = null;
             _pendingReady.Clear(); Settings = null;
         }

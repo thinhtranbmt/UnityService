@@ -74,3 +74,23 @@ namespace UnityService.Tests
         }
     }
 }
+
+namespace UnityService.Tests
+{
+    public class ServicesAnalyticsTests
+    {
+        [SetUp] public void SetUp() { ModuleRegistry.ResetForTests(); Services.ResetForTests(); }
+        [TearDown] public void TearDown() { ModuleRegistry.ResetForTests(); Services.ResetForTests(); }
+
+        [Test]
+        public void Analytics_EventBeforeInitialize_DeliveredAfter()
+        {
+            var sink = new FakeSink();
+            ModuleRegistry.RegisterAnalyticsSink(() => sink);
+            Services.Analytics.LogEvent("boot");
+            Assert.AreEqual(0, sink.Events.Count);
+            Services.Initialize();
+            CollectionAssert.AreEqual(new[] { "boot" }, sink.Events);
+        }
+    }
+}

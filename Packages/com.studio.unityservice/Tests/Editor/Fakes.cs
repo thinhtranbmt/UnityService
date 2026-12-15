@@ -15,3 +15,22 @@ namespace UnityService.Tests
         public void HideBanner() { }
     }
 }
+
+namespace UnityService.Tests
+{
+    public class FakeSink : UnityService.IAnalyticsSink
+    {
+        public string Id { get; set; } = "fake";
+        public bool Throw;
+        public readonly System.Collections.Generic.List<string> Events = new System.Collections.Generic.List<string>();
+        public System.Collections.Generic.IReadOnlyDictionary<string, object> LastParams;
+        public UnityService.ConsentResult? Consent;
+        public void Initialize(System.Action<bool> onDone) => onDone(true);
+        public void LogEvent(string name, System.Collections.Generic.IReadOnlyDictionary<string, object> p)
+        {
+            if (Throw) throw new System.Exception("boom");
+            Events.Add(name); LastParams = p;
+        }
+        public void SetConsent(UnityService.ConsentResult c) => Consent = c;
+    }
+}
