@@ -61,6 +61,7 @@ namespace UnityService.Modules
             _early.Run(() => FirebaseAnalytics.LogEvent(eventName, args));
         }
 
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Register() => ModuleRegistry.RegisterAnalyticsSink(() => new FirebaseAnalyticsSink());
     }

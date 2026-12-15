@@ -33,6 +33,7 @@ namespace UnityService.Modules
         public long GetInt(string key, long def) { try { return TryGet(key, out var v) ? v.LongValue : def; } catch (Exception) { return def; } }
         public bool GetBool(string key, bool def) { try { return TryGet(key, out var v) ? v.BooleanValue : def; } catch (Exception) { return def; } }
 
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Register() => ModuleRegistry.RegisterRemoteConfig(() => new RemoteConfigService());
     }

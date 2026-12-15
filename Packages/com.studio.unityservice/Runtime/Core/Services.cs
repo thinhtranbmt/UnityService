@@ -42,6 +42,7 @@ namespace UnityService
         /// <summary>Last consent answer (all false until asked).</summary>
         public static ConsentResult Consent { get; private set; }
 
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoInitialize()
         {
@@ -164,6 +165,7 @@ namespace UnityService
         public static void SetConsentProvider(IConsentService provider) => _consentProvider = provider;
 
         /// <summary>Enter Play Mode without domain reload keeps statics: start every Play session clean.</summary>
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         internal static void ResetOnPlay()
         {

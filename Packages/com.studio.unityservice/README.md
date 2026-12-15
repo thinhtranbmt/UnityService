@@ -89,9 +89,9 @@ Module nào đang tắt hoặc chưa khởi tạo xong thì lời gọi không l
 
 | Module | Cần làm |
 |---|---|
-| Firebase (Analytics/Crashlytics/Remote Config/Push) | Tải `google-services.json` và `GoogleService-Info.plist` từ Firebase Console, đặt trong `Assets/`. |
-| AdMob | Điền App ID cho Android và iOS cùng các ad unit. Ad unit để trống thì Editor và development build dùng ID test của Google. |
-| Facebook | Điền App ID và Client Token. |
+| Firebase (Analytics/Crashlytics/Remote Config/Push) | Tải `google-services.json` và `GoogleService-Info.plist` từ Firebase Console, đặt trong `Assets/`. Build sẽ **dừng** nếu thiếu file hoặc API key sai định dạng, vì Firebase làm app crash ngay khi mở trong trường hợp đó. |
+| AdMob | Điền App ID cho Android và iOS cùng các ad unit. Ad unit để trống thì Editor và development build dùng ID test của Google. Muốn thử popup GDPR như người chơi ở EU (hoặc ngoài EU) thì chọn "Giả lập vùng GDPR"; chỉ có tác dụng trong development build. Máy thật cần thêm test device ID mà UMP in ra trong log của máy. |
+| Facebook | Điền App ID và Client Token. **iOS: cần Xcode có Swift 6.4 trở lên** (SDK Facebook iOS 19 được Meta build bằng Swift 6.4; Xcode cũ hơn báo lỗi `expected type` trong `FBAEMKit`). Export iOS sẽ cảnh báo nếu Xcode trên máy quá cũ. |
 | GameAnalytics | Điền Game Key và Secret Key cho Android và iOS. |
 | IAP | Khai báo sản phẩm (ID và loại) trong cửa sổ. Muốn xác thực receipt thì chạy `Services > In-App Purchasing > Receipt Validation Obfuscator` rồi bật "Xác thực receipt". |
 | GPGS | `Window > Google Play Games > Setup > Android setup`, dán Resources XML từ Play Console và bật Saved Games cho game. |
@@ -116,6 +116,7 @@ Project chứa package này cũng là project test:
 tools/test.sh EditMode            # unit test (Editor, SDK giả)
 tools/test.sh PlayMode            # test chạy trong Play Mode: frame, timer, thread, file thật
 TARGET=iOS tools/test.sh PlayMode # Play Mode với module bật (Editor dùng SDK thật)
+tools/sim-selftest.sh             # build app mẫu, compile Xcode, chạy trên iOS Simulator, in kết quả [SelfTest]
 tools/apply.sh "iap,admob"        # cài các module (để trống = gỡ hết)
 tools/compile.sh Android          # compile cho Android (hoặc iOS)
 tools/build.sh android            # build APK hoặc Xcode project từ Assets/Sample

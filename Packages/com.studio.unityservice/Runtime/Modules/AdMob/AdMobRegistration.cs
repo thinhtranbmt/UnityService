@@ -4,6 +4,7 @@ namespace UnityService.Modules
 {
     internal static class AdMobRegistration
     {
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Register()
         {

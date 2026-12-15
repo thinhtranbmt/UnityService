@@ -33,6 +33,7 @@ namespace UnityService.Modules
             }
         }
 
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Register() => ModuleRegistry.RegisterAnalyticsSink(() => new GameAnalyticsSink());
     }

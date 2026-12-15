@@ -141,6 +141,8 @@ namespace UnityService.Editor
                         Prop("admobInterstitialAndroid", "Interstitial Android"); Prop("admobInterstitialIos", "Interstitial iOS");
                         Prop("admobBannerAndroid", "Banner Android"); Prop("admobBannerIos", "Banner iOS");
                         EditorGUILayout.HelpBox("Để trống ad unit = dùng ID test của Google (chỉ Editor/development build).", MessageType.None);
+                        Prop("umpDebugGeography", "Giả lập vùng GDPR (dev build)");
+                        Prop("umpTestDeviceIds", "Test device ID (UMP)");
                     }
                     AttHint();
                     break;

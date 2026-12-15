@@ -23,6 +23,7 @@ namespace UnityService.Modules
             onDone(true);
         });
 
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Register() => ModuleRegistry.RegisterPush(() => new PushService());
     }

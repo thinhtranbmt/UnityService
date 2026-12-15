@@ -12,6 +12,7 @@ namespace UnityService
         static int _mainThreadId = -1;
         static Runner _runner;
 
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Capture() => _mainThreadId = Thread.CurrentThread.ManagedThreadId;
 

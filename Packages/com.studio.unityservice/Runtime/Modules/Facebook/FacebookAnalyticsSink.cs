@@ -52,6 +52,7 @@ namespace UnityService.Modules
             FB.LogAppEvent(EventNames.ToIdentifier(name, MaxName), null, p);
         }
 
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Register() => ModuleRegistry.RegisterAnalyticsSink(() => new FacebookAnalyticsSink());
     }

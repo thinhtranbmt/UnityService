@@ -12,6 +12,7 @@ namespace UnityService.Modules
             onDone(ok);
         });
 
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Register() => ModuleRegistry.RegisterCrash(() => new CrashlyticsService());
     }

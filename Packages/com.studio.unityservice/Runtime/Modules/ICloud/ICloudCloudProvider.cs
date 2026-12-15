@@ -52,6 +52,7 @@ namespace UnityService.Modules
             catch (Exception e) { Debug.LogWarning("[UnityService] iCloud upload: " + e.Message); onDone(false); }
         }
 
+        [UnityEngine.Scripting.Preserve]
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Register()
         {

@@ -33,6 +33,10 @@ namespace UnityService
 
         [Header("iOS")]
         public bool attRequestOnStart = true;
+        /// <summary>Development builds only: pretend the device is in / outside the EEA to test the GDPR form.</summary>
+        public UmpDebugGeography umpDebugGeography = UmpDebugGeography.Off;
+        /// <summary>Real test devices need their hashed ID (printed by UMP in the device log); simulators need none.</summary>
+        public List<string> umpTestDeviceIds = new List<string>();
         public string attUsageDescription = "This identifier will be used to deliver personalized ads to you.";
 
         public bool IsEnabled(string moduleId) => enabledModules != null && enabledModules.Contains(moduleId);
@@ -43,4 +47,6 @@ namespace UnityService
             return s != null ? s : CreateInstance<UnityServiceSettings>();
         }
     }
+
+    public enum UmpDebugGeography { Off, EEA, NotEEA }
 }

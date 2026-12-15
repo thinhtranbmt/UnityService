@@ -26,14 +26,15 @@ MonoBehaviour:
   fbClientToken: sampleclienttoken
   gaGameKeyAndroid: samplegamekey0000000000000000000
   gaSecretAndroid: samplesecret0000000000000000000000000000
-  gaGameKeyIos: 
-  gaSecretIos: 
+  gaGameKeyIos: samplegamekeyios0000000000000000
+  gaSecretIos: samplesecretios0000000000000000000000000
   iapProducts:
   - id: test_product
     type: 0
   iapValidateReceipts: 0
   cloudLoadTimeoutSeconds: 5
   askOnCloudConflict: 0
-  attRequestOnStart: 1
+  attRequestOnStart: 0
+  umpDebugGeography: 0
   attUsageDescription: This identifier will be used to deliver personalized ads to
     you.
