@@ -71,7 +71,7 @@ namespace UnityService.Editor
             DrawCommonSettings();
             EditorGUILayout.EndScrollView();
 
-            _so.ApplyModifiedProperties();
+            if (_so.ApplyModifiedProperties()) SdkSettingsSync.SyncAll();
 
             EditorGUILayout.Space(4);
             using (new EditorGUILayout.HorizontalScope())

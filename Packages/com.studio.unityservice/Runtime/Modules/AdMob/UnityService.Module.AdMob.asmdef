@@ -1,0 +1,10 @@
+{
+  "name": "UnityService.Module.AdMob",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime"],
+  "overrideReferences": true,
+  "precompiledReferences": ["GoogleMobileAds.dll", "GoogleMobileAds.Core.dll", "GoogleMobileAds.Common.dll", "GoogleMobileAds.Ump.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_ADMOB", "US_HAS_ADMOB"],
+  "versionDefines": [{ "name": "com.google.ads.mobile", "expression": "0.0.0", "define": "US_HAS_ADMOB" }]
+}

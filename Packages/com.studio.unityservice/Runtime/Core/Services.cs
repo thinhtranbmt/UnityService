@@ -28,7 +28,7 @@ namespace UnityService
         public static event Action OnInitialized;
 
         internal static UnityServiceSettings Settings { get; set; }
-        internal static IScheduler Scheduler { get; set; } = UnityScheduler.Instance;
+        public static IScheduler Scheduler { get; internal set; } = UnityScheduler.Instance;
         const float ServiceTimeoutSeconds = 10f;
         const float ConsentTimeoutSeconds = 30f;
 

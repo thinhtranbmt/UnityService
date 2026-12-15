@@ -43,6 +43,7 @@ namespace UnityService.Editor
                 settings.enabledModules = ModuleCatalog.All.Where(m => !m.Hidden && after.ContainsKey(m.Id)).Select(m => m.Id).ToList();
                 EditorUtility.SetDirty(settings);
                 AssetDatabase.SaveAssets();
+                SdkSettingsSync.SyncAll();
             }
             return result;
         }
