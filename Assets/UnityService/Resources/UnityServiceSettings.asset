@@ -12,25 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8b9d40d4f74c49ddba9109dd0e4e0f4, type: 3}
   m_Name: UnityServiceSettings
   m_EditorClassIdentifier: UnityService.Runtime::UnityService.UnityServiceSettings
-  enabledModules:
-  - gpgs
-  - icloud
+  enabledModules: []
   autoInitialize: 1
-  admobAndroidAppId: 
-  admobIosAppId: 
+  admobAndroidAppId: ca-app-pub-3940256099942544~3347511713
+  admobIosAppId: ca-app-pub-3940256099942544~1458002511
   admobRewardedAndroid: 
   admobRewardedIos: 
   admobInterstitialAndroid: 
   admobInterstitialIos: 
   admobBannerAndroid: 
   admobBannerIos: 
-  fbAppId: 
-  fbClientToken: 
-  gaGameKeyAndroid: 
-  gaSecretAndroid: 
+  fbAppId: 1234567890123456
+  fbClientToken: sampleclienttoken
+  gaGameKeyAndroid: samplegamekey0000000000000000000
+  gaSecretAndroid: samplesecret0000000000000000000000000000
   gaGameKeyIos: 
   gaSecretIos: 
-  iapProducts: []
+  iapProducts:
+  - id: test_product
+    type: 0
   iapValidateReceipts: 0
   cloudLoadTimeoutSeconds: 5
   askOnCloudConflict: 0

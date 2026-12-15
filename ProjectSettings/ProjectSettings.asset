@@ -166,13 +166,15 @@ PlayerSettings:
   androidSupportedAspectRatio: 1
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
-  applicationIdentifier: {}
+  applicationIdentifier:
+    Android: com.studio.unityservice.sample
+    iPhone: com.studio.unityservice.sample
   buildNumber:
     Standalone: 0
     VisionOS: 0
     iPhone: 0
     tvOS: 0
-  overrideDefaultApplicationIdentifier: 0
+  overrideDefaultApplicationIdentifier: 1
   AndroidBundleVersionCode: 1
   AndroidMinSdkVersion: 25
   AndroidTargetSdkVersion: 0
@@ -774,9 +776,9 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: UNITY_EDM_DISABLED;US_GPGS;US_ICLOUD
+    Android: UNITY_EDM_DISABLED
     Standalone: UNITY_EDM_DISABLED
-    iPhone: UNITY_EDM_DISABLED;US_GPGS;US_ICLOUD
+    iPhone: UNITY_EDM_DISABLED
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend: {}

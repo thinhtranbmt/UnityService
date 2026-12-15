@@ -73,6 +73,8 @@ namespace UnityService.Editor
             {
                 var m = ModuleCatalog.Get(a.ModuleId);
                 if (a.Kind == InstallActionKind.Update) RemoveFiles(m, manifest);
+                foreach (var pkg in m.RequiredPackages)
+                    if (manifest.GetDependency(pkg) == null) manifest.SetDependency(pkg, _io.BuiltInPackageVersion(pkg));
                 switch (m.Source)
                 {
                     case SourceType.UnityRegistry:
@@ -97,6 +99,8 @@ namespace UnityService.Editor
                 ModuleCatalog.All.Where(m => m.Source == SourceType.OpenUpm).Select(m => m.PackageName));
             _io.WriteManifest(manifest.ToJson());
             if (removals.Count > 0 || adds.Any(a => a.Kind == InstallActionKind.Update)) _io.CleanAndroidResolverOutput();
+            var manifestPrefixes = removals.SelectMany(a => ModuleCatalog.Get(a.ModuleId).AndroidManifestPrefixes).ToList();
+            if (manifestPrefixes.Count > 0) _io.CleanAndroidManifest(manifestPrefixes);
 
             // 3. Final installed set → defines + record.
             var final = new HashSet<string>(installedBefore.Keys);

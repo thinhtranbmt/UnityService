@@ -33,6 +33,8 @@ namespace UnityService.Editor
             DefaultVersion = FirebaseVersion, DependsOn = new[] { "firebase-app" }, Description = desc,
         };
 
+        static ModuleDescriptor With(ModuleDescriptor m, System.Action<ModuleDescriptor> change) { change(m); return m; }
+
         public static readonly IReadOnlyList<ModuleDescriptor> All = new List<ModuleDescriptor>
         {
             // hidden shared dependencies
@@ -44,7 +46,8 @@ namespace UnityService.Editor
                 VersionSource = VersionSourceKind.GitHubRelease, GitHubRepo = FirebaseRepo,
                 DownloadUrlTemplate = FirebaseTgz.Replace("{name}", "com.google.firebase.app"),
                 DefaultVersion = FirebaseVersion, DependsOn = new[] { "edm4u" },
-                GeneratedFolders = new[] { "Assets/GeneratedLocalRepo/Firebase" } },
+                GeneratedFolders = new[] { "Assets/GeneratedLocalRepo/Firebase", "Assets/Plugins/Android/FirebaseApp.androidlib",
+                                           "Assets/StreamingAssets/google-services-desktop.json" } },
 
             // Cloud Save
             new ModuleDescriptor { Id = "gpgs", DisplayName = "Google Play Games Saved Games", Group = "Cloud Save", Define = "US_GPGS",
@@ -72,10 +75,15 @@ namespace UnityService.Editor
                 GitHubRepo = "facebook/facebook-sdk-for-unity", TagPrefix = "sdk-version-",
                 DownloadUrlTemplate = "https://github.com/facebook/facebook-sdk-for-unity/releases/download/sdk-version-{version}/facebook-unity-sdk-{version}.zip",
                 ImportFolder = "Assets/FacebookSDK",
-                ImportInclude = new[] { "Assets/FacebookSDK/Plugins", "Assets/FacebookSDK/SDK", "Assets/FacebookSDK/link.xml",
+                // Mobile only: Plugins/Windows + Plugins/Canvas ship metas that collide in Android builds.
+                ImportInclude = new[] { "Assets/FacebookSDK/Plugins/Android", "Assets/FacebookSDK/Plugins/iOS",
+                                        "Assets/FacebookSDK/Plugins/Editor", "Assets/FacebookSDK/Plugins/Settings",
+                                        "Assets/FacebookSDK/Plugins/Facebook.Unity.dll", "Assets/FacebookSDK/SDK",
+                                        "Assets/FacebookSDK/link.xml",
                                         "Assets/Editor/FBXcodePostProcess.cs", "Assets/Editor/DisableBitcode.cs" },
                 ImportRemap = new[] { "Assets/Editor/=>Assets/FacebookSDK/Editor/" },
-                DefaultVersion = "19.0.1", DependsOn = new[] { "edm4u" }, Description = "Facebook App Events." },
+                DefaultVersion = "19.0.1", DependsOn = new[] { "edm4u" }, Description = "Facebook App Events.",
+                AndroidManifestPrefixes = new[] { "com.facebook." }, RequiredPackages = new[] { "com.unity.ugui" } },
             Firebase("fa", "analytics", "Firebase Analytics", "Analytics", "US_FA", "Theo dõi hành vi người chơi."),
             new ModuleDescriptor { Id = "ga", DisplayName = "GameAnalytics", Group = "Analytics", Define = "US_GA",
                 PackageName = "com.gameanalytics.sdk", Source = SourceType.OpenUpm, VersionSource = VersionSourceKind.OpenUpm,
@@ -83,9 +91,14 @@ namespace UnityService.Editor
                 GeneratedFolders = new[] { "Assets/Resources/GameAnalytics" } },
 
             // Other
-            Firebase("crash", "crashlytics", "Firebase Crashlytics", "Khác", "US_CRASH", "Báo lỗi crash."),
+            With(Firebase("crash", "crashlytics", "Firebase Crashlytics", "Khác", "US_CRASH", "Báo lỗi crash."), m =>
+                m.GeneratedFolders = new[] { "Assets/Plugins/Android/FirebaseCrashlytics.androidlib", "Assets/Editor Default Resources/CrashlyticsSettings.asset" }),
             Firebase("rc", "remote-config", "Firebase Remote Config", "Khác", "US_RC", "Đổi thông số game không cần update."),
-            Firebase("push", "messaging", "Push Notification (FCM)", "Khác", "US_PUSH", "Gửi thông báo."),
+            With(Firebase("push", "messaging", "Push Notification (FCM)", "Khác", "US_PUSH", "Gửi thông báo."), m =>
+            {
+                m.GeneratedFolders = new[] { "Assets/Plugins/Android/MessagingUnityPlayerActivity.java" };
+                m.AndroidManifestPrefixes = new[] { "com.google.firebase.MessagingUnityPlayerActivity", "com.google.firebase.messaging." };
+            }),
         };
 
         public static readonly string[] Groups = { "Cloud Save", "IAP", "Ads", "Analytics", "Khác" };

@@ -25,6 +25,10 @@ namespace UnityService.Editor
         public string[] Platforms = { "Android", "iOS" };
         /// <summary>Folders the SDK generates in Assets/ (settings, local maven repo); deleted on removal.</summary>
         public string[] GeneratedFolders = new string[0];
+        /// <summary>android:name prefixes this SDK writes into Assets/Plugins/Android/AndroidManifest.xml; cleaned on removal.</summary>
+        public string[] AndroidManifestPrefixes = new string[0];
+        /// <summary>Unity built-in packages the SDK needs; added on install if missing, never removed.</summary>
+        public string[] RequiredPackages = new string[0];
         public bool Hidden;
         public string Description;
 

@@ -39,5 +39,7 @@ namespace UnityService.Tests
         public void ResolvePackages() => Calls.Add("resolve");
         public void RunEdm4uResolve() => Calls.Add("edm");
         public void CleanAndroidResolverOutput() => Calls.Add("cleanResolver");
+        public void CleanAndroidManifest(System.Collections.Generic.IEnumerable<string> prefixes) => Calls.Add("androidManifest:" + string.Join("|", prefixes));
+        public string BuiltInPackageVersion(string name) => "2.0.0";
     }
 }

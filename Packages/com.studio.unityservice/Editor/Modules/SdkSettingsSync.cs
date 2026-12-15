@@ -76,7 +76,7 @@ namespace UnityService.Editor
                 AssetDatabase.CreateAsset(inst, "Assets/Resources/GameAnalytics/Settings.asset");
             }
             var platforms = t.GetMethod("AddPlatform", Any);
-            var getPlatforms = t.GetProperty("Platforms", Any)?.GetValue(inst) as System.Collections.IList;
+            var getPlatforms = (t.GetProperty("Platforms", Any)?.GetValue(inst) ?? t.GetField("Platforms", Any)?.GetValue(inst)) as System.Collections.IList;
             var updateKey = t.GetMethod("UpdateGameKey", Any);
             var updateSecret = t.GetMethod("UpdateSecretKey", Any);
             if (platforms == null || getPlatforms == null || updateKey == null || updateSecret == null)

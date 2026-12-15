@@ -26,5 +26,9 @@ namespace UnityService.Editor
         void RunEdm4uResolve();
         /// <summary>Drops EDM4U-generated gradle lines whose source SDK is gone.</summary>
         void CleanAndroidResolverOutput();
+        /// <summary>Removes AndroidManifest.xml entries whose android:name starts with one of the prefixes.</summary>
+        void CleanAndroidManifest(IEnumerable<string> namePrefixes);
+        /// <summary>Version to use for a Unity built-in package (e.g. com.unity.ugui) in this editor.</summary>
+        string BuiltInPackageVersion(string packageName);
     }
 }

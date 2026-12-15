@@ -47,6 +47,21 @@ namespace UnityService.Tests
         }
 
         [Test]
+        public void Clean_RemovesMavenBlockLeftEmpty()
+        {
+            var text = "// Android Resolver Repos Start\n        def unityProjectPath = x\n        maven {\n            url (unityProjectPath + \"/Assets/GeneratedLocalRepo/Firebase/m2repository\") // Packages/com.google.firebase.app/a.xml:21\n        }\n        maven {\n            url \"https://maven.google.com/\" // Assets/FacebookSDK/Plugins/Editor/Dependencies.xml:4\n        }\n        mavenLocal()\n// Android Resolver Repos End";
+            var r = ResolverCleaner.Clean(text, s => s.StartsWith("Assets/FacebookSDK"));
+            StringAssert.DoesNotContain("GeneratedLocalRepo", r);
+            Assert.AreEqual(1, System.Text.RegularExpressions.Regex.Matches(r, @"maven \{").Count);
+            StringAssert.Contains("maven.google.com", r);
+            StringAssert.Contains("mavenLocal()", r);
+        }
+
+        [Test]
+        public void Clean_AlreadyEmptyMavenBlock_Removed() =>
+            StringAssert.DoesNotContain("maven {", ResolverCleaner.Clean("// Android Resolver Repos Start\n        maven {\n        }\n// Android Resolver Repos End", _ => true));
+
+        [Test]
         public void SourceOf_ParsesTrailingComment() =>
             Assert.AreEqual("Packages/com.google.firebase.app/Firebase/Editor/AppDependencies.xml",
                 ResolverCleaner.SourceOf("    implementation 'x:y:1' // Packages/com.google.firebase.app/Firebase/Editor/AppDependencies.xml:21"));

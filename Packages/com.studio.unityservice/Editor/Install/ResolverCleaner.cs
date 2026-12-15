@@ -53,6 +53,14 @@ namespace UnityService.Editor
                 }
                 kept.Add(line);
             }
+            // A repo entry is "maven {" / "url ... // source" / "}": drop braces left with nothing inside.
+            for (int i = kept.Count - 2; i >= 0; i--)
+                if (kept[i].Trim() == "maven {" && kept[i + 1].Trim() == "}")
+                {
+                    kept.RemoveAt(i + 1);
+                    kept.RemoveAt(i);
+                    changed = true;
+                }
             return changed ? string.Join(newline, kept) : text;
         }
     }

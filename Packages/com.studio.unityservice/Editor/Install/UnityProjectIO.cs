@@ -50,6 +50,7 @@ namespace UnityService.Editor
             {
                 var full = Path.Combine(ProjectRoot, assetPath);
                 if (Directory.Exists(full)) Directory.Delete(full, true);
+                else if (File.Exists(full)) File.Delete(full);
                 if (File.Exists(full + ".meta")) File.Delete(full + ".meta");
             }
         }
@@ -90,6 +91,19 @@ namespace UnityService.Editor
                 if (cleaned != text) File.WriteAllText(path, cleaned);
             }
         }
+
+        public void CleanAndroidManifest(IEnumerable<string> namePrefixes)
+        {
+            var path = Path.Combine(ProjectRoot, "Assets", "Plugins", "Android", "AndroidManifest.xml");
+            if (!File.Exists(path)) return;
+            var r = AndroidManifestCleaner.Clean(File.ReadAllText(path), namePrefixes);
+            if (r.DeleteFile) { File.Delete(path); if (File.Exists(path + ".meta")) File.Delete(path + ".meta"); }
+            else if (r.Changed) File.WriteAllText(path, r.Xml);
+        }
+
+        public string BuiltInPackageVersion(string packageName) =>
+            packageName == "com.unity.ugui" && !Application.unityVersion.StartsWith("2022") && !Application.unityVersion.StartsWith("2023")
+                ? "2.0.0" : "1.0.0";
 
         public void RunEdm4uResolve()
         {

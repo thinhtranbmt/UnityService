@@ -140,3 +140,46 @@ namespace UnityService.Tests
         }
     }
 }
+
+namespace UnityService.Tests
+{
+    public class InstallExecutorAndroidLeftoverTests
+    {
+        FakeDownloader _dl; FakeProjectIO _io;
+        [SetUp] public void SetUp() { _dl = new FakeDownloader(); _io = new FakeProjectIO(); }
+
+        void Run(string[] sel)
+        {
+            var installed = InstalledScanner.Scan(ManifestDocument.Parse(_io.Manifest), "/nonexistent", _io.Record);
+            var plan = InstallPlanner.Plan(sel, installed, new System.Collections.Generic.Dictionary<string, string>());
+            new InstallExecutor(_dl, _io, _ => true).Execute(plan, installed);
+        }
+
+        [Test]
+        public void RemovePushAndCrash_DeletesTheirGeneratedFiles_AndCleansManifest()
+        {
+            Run(new[] { "crash", "push" });
+            _io.Calls.Clear();
+            Run(new string[0]);
+            CollectionAssert.Contains(_io.Calls, "delete:Assets/Plugins/Android/MessagingUnityPlayerActivity.java");
+            CollectionAssert.Contains(_io.Calls, "delete:Assets/Plugins/Android/FirebaseCrashlytics.androidlib");
+            CollectionAssert.Contains(_io.Calls, "delete:Assets/Plugins/Android/FirebaseApp.androidlib");
+            CollectionAssert.Contains(_io.Calls, "androidManifest:com.google.firebase.MessagingUnityPlayerActivity|com.google.firebase.messaging.");
+        }
+
+        [Test]
+        public void InstallFacebook_AddsUguiWhenMissing()
+        {
+            Run(new[] { "fb" });
+            Assert.AreEqual("2.0.0", (string)Newtonsoft.Json.Linq.JObject.Parse(_io.Manifest)["dependencies"]["com.unity.ugui"]);
+        }
+
+        [Test]
+        public void InstallFacebook_KeepsExistingUgui()
+        {
+            _io.Manifest = "{\"dependencies\":{\"com.unity.ugui\":\"9.9.9\"}}";
+            Run(new[] { "fb" });
+            Assert.AreEqual("9.9.9", (string)Newtonsoft.Json.Linq.JObject.Parse(_io.Manifest)["dependencies"]["com.unity.ugui"]);
+        }
+    }
+}
