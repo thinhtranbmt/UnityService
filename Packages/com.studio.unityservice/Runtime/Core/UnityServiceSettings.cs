@@ -32,6 +32,7 @@ namespace UnityService
         public bool askOnCloudConflict = false;
 
         [Header("iOS")]
+        public bool attRequestOnStart = true;
         public string attUsageDescription = "This identifier will be used to deliver personalized ads to you.";
 
         public bool IsEnabled(string moduleId) => enabledModules != null && enabledModules.Contains(moduleId);

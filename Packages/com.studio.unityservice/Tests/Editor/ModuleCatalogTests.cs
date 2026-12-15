@@ -6,7 +6,7 @@ namespace UnityService.Tests
 {
     public class ModuleCatalogTests
     {
-        [Test] public void All_HasTenVisibleModules() => Assert.AreEqual(10, ModuleCatalog.All.Count(m => !m.Hidden));
+        [Test] public void All_HasElevenVisibleModules() => Assert.AreEqual(11, ModuleCatalog.All.Count(m => !m.Hidden));
 
         [Test]
         public void Ids_Unique_DefinesUnique()
@@ -14,7 +14,7 @@ namespace UnityService.Tests
             Assert.AreEqual(ModuleCatalog.All.Count, ModuleCatalog.All.Select(m => m.Id).Distinct().Count());
             var defines = ModuleCatalog.All.Where(m => m.Define != null).Select(m => m.Define).ToList();
             Assert.AreEqual(defines.Count, defines.Distinct().Count());
-            Assert.AreEqual(10, defines.Count);
+            Assert.AreEqual(11, defines.Count);
         }
 
         [Test]

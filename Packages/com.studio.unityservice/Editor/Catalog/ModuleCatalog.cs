@@ -59,6 +59,11 @@ namespace UnityService.Editor
                 Source = SourceType.Internal, VersionSource = VersionSourceKind.None, Platforms = new[] { "iOS" },
                 Description = "Sao lưu save lên iCloud Key-Value Store (iOS)." },
 
+            // Privacy
+            new ModuleDescriptor { Id = "att", DisplayName = "App Tracking Transparency (ATT)", Group = "Quyền riêng tư", Define = "US_ATT",
+                Source = SourceType.Internal, VersionSource = VersionSourceKind.None, Platforms = new[] { "iOS" },
+                Description = "Xin quyền theo dõi (IDFA) trên iOS — cần cho quảng cáo cá nhân hoá và đo lường." },
+
             // IAP
             new ModuleDescriptor { Id = "iap", DisplayName = "Unity IAP", Group = "IAP", Define = "US_IAP",
                 PackageName = "com.unity.purchasing", Source = SourceType.UnityRegistry, VersionSource = VersionSourceKind.UnityRegistry,
@@ -67,7 +72,7 @@ namespace UnityService.Editor
             // Ads
             new ModuleDescriptor { Id = "admob", DisplayName = "Google AdMob", Group = "Ads", Define = "US_ADMOB",
                 PackageName = "com.google.ads.mobile", Source = SourceType.OpenUpm, VersionSource = VersionSourceKind.OpenUpm,
-                DefaultVersion = "11.7.0", DependsOn = new[] { "edm4u" }, Description = "Quảng cáo + xin quyền GDPR/ATT.",
+                DefaultVersion = "11.7.0", DependsOn = new[] { "edm4u" }, Description = "Quảng cáo + popup GDPR (UMP).",
                 GeneratedFolders = new[] { "Assets/GoogleMobileAds" } },
 
             // Analytics
@@ -102,7 +107,7 @@ namespace UnityService.Editor
             }),
         };
 
-        public static readonly string[] Groups = { "Cloud Save", "IAP", "Ads", "Analytics", "Khác" };
+        public static readonly string[] Groups = { "Cloud Save", "IAP", "Ads", "Analytics", "Quyền riêng tư", "Khác" };
 
         public static ModuleDescriptor Get(string id) => All.FirstOrDefault(m => m.Id == id);
 

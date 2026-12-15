@@ -6,7 +6,7 @@ using UnityEditor.iOS.Xcode;
 
 namespace UnityService.Editor
 {
-    /// <summary>Adds the ATT usage string + framework when ads or Facebook are enabled.</summary>
+    /// <summary>Adds the ATT usage string + framework when the ATT module is enabled.</summary>
     public static class IosPostProcess
     {
         [PostProcessBuild(900)]
@@ -14,7 +14,7 @@ namespace UnityService.Editor
         {
             if (target != BuildTarget.iOS) return;
             var settings = UnityServiceSettings.Load();
-            if (!settings.IsEnabled("admob") && !settings.IsEnabled("fb")) return;
+            if (!settings.IsEnabled("att")) return;
 
             var plistPath = Path.Combine(path, "Info.plist");
             var plist = new PlistDocument();

@@ -31,6 +31,7 @@ public class SampleUI : MonoBehaviour
         if (GUILayout.Button("Log event", h)) Services.Analytics.LogEvent("level_up", new Dictionary<string, object> { { "level", 3 } });
         if (GUILayout.Button("Save (progress + 1)", h)) { _progress++; Services.CloudSave.Save("{\"progress\":" + _progress + "}", _progress); Log("Saved " + _progress); }
         if (GUILayout.Button("Load", h)) Services.CloudSave.Load(json => Log("Loaded: " + (json ?? "<none>")));
+        if (GUILayout.Button("ATT: " + Services.Tracking.Status, h)) Services.Tracking.Request(st => Log("ATT: " + st));
         if (GUILayout.Button("RemoteConfig 'welcome'", h)) Log("welcome = " + Services.RemoteConfig.GetString("welcome", "(default)"));
         _scroll = GUILayout.BeginScrollView(_scroll);
         foreach (var l in _log) GUILayout.Label(l);

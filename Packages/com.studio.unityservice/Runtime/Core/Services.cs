@@ -29,6 +29,8 @@ namespace UnityService
 
         public static AnalyticsHub Analytics => _analytics;
 
+        public static TrackingService Tracking { get; private set; } = new TrackingService();
+
         public static bool IsInitialized { get; private set; }
         public static event Action OnInitialized;
 
@@ -74,7 +76,7 @@ namespace UnityService
                 _push.OnMessage += _pushFacade.DispatchMessage;
             }
 
-            bool consentRequired = Settings.IsEnabled("admob") || Settings.IsEnabled("fb") || _consentProvider != null;
+            bool consentRequired = Settings.IsEnabled("admob") || Settings.IsEnabled("fb") || Settings.IsEnabled("att") || _consentProvider != null;
             if (!consentRequired) { InitServices(); return; }
 
             var consent = _consentProvider ?? Create(ModuleRegistry.Consent) ?? new DefaultConsentService();
@@ -177,7 +179,7 @@ namespace UnityService
             _iapFacade = new IapFacade(() => IsInitialized && _iap != null ? _iap : NullIap.Instance);
             _pushFacade = new PushFacade();
             _initStarted = false; IsInitialized = false; OnInitialized = null;
-            _pendingReady.Clear(); Settings = null; Scheduler = UnityScheduler.Instance; Consent = default; _consentProvider = null;
+            _pendingReady.Clear(); Settings = null; Scheduler = UnityScheduler.Instance; Consent = default; _consentProvider = null; Tracking = new TrackingService();
         }
     }
 }

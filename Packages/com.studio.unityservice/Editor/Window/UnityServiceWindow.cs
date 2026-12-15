@@ -142,9 +142,11 @@ namespace UnityService.Editor
                         Prop("admobBannerAndroid", "Banner Android"); Prop("admobBannerIos", "Banner iOS");
                         EditorGUILayout.HelpBox("Để trống ad unit = dùng ID test của Google (chỉ Editor/development build).", MessageType.None);
                     }
+                    AttHint();
                     break;
                 case "fb":
                     if (Foldout(m.Id, "Cấu hình Facebook")) { Prop("fbAppId", "App ID"); Prop("fbClientToken", "Client Token"); }
+                    AttHint();
                     break;
                 case "ga":
                     if (Foldout(m.Id, "Cấu hình GameAnalytics"))
@@ -177,6 +179,15 @@ namespace UnityService.Editor
                     if (Foldout(m.Id, "Hướng dẫn GPGS"))
                         EditorGUILayout.HelpBox("Sau khi cài: Window > Google Play Games > Setup > Android setup, dán Resources XML từ Play Console và bật Saved Games cho game.", MessageType.Info);
                     break;
+                case "att":
+                    if (Foldout(m.Id, "Cấu hình ATT"))
+                    {
+                        Prop("attUsageDescription", "Lời xin quyền (Info.plist)");
+                        Prop("attRequestOnStart", "Hỏi ngay khi khởi tạo");
+                        EditorGUILayout.HelpBox("Tắt \"Hỏi ngay khi khởi tạo\" nếu muốn tự hỏi đúng lúc bằng Services.Tracking.Request(...). " +
+                            "Khi chưa được phép, AdMob/Facebook/Firebase chạy chế độ không cá nhân hoá.", MessageType.None);
+                    }
+                    break;
                 case "icloud":
                     if (Foldout(m.Id, "Ghi chú iCloud"))
                         EditorGUILayout.HelpBox("Build iOS sẽ tự bật iCloud Key-Value Storage. Cần bật iCloud cho App ID trên Apple Developer.", MessageType.Info);
@@ -189,13 +200,18 @@ namespace UnityService.Editor
             EditorGUI.indentLevel--;
         }
 
+        void AttHint()
+        {
+            if (!_selected.Contains("att"))
+                EditorGUILayout.HelpBox("Nên bật ATT: thiếu ATT thì trên iOS quảng cáo/đo lường luôn ở chế độ không cá nhân hoá.", MessageType.Warning);
+        }
+
         void DrawCommonSettings()
         {
             EditorGUILayout.LabelField("CHUNG", EditorStyles.boldLabel);
             Prop("autoInitialize", "Tự khởi tạo khi mở game");
             Prop("cloudLoadTimeoutSeconds", "Cloud load timeout (giây)");
             Prop("askOnCloudConflict", "Hỏi người chơi khi save xung đột");
-            if (_selected.Contains("admob") || _selected.Contains("fb")) Prop("attUsageDescription", "Lời xin quyền ATT (iOS)");
         }
 
         static bool FirebaseConfigPresent() =>

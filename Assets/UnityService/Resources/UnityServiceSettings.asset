@@ -34,5 +34,6 @@ MonoBehaviour:
   iapValidateReceipts: 0
   cloudLoadTimeoutSeconds: 5
   askOnCloudConflict: 0
+  attRequestOnStart: 1
   attUsageDescription: This identifier will be used to deliver personalized ads to
     you.

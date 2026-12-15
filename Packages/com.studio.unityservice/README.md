@@ -7,8 +7,9 @@ Bộ service tích hợp sẵn cho game mobile offline. Mỗi SDK có công tắ
 | Cloud Save | Google Play Games Saved Games | Android |
 | Cloud Save | iCloud (plugin nội bộ) | iOS |
 | IAP | Unity IAP (v5) | Android, iOS |
-| Ads | Google AdMob + popup GDPR (UMP) / ATT | Android, iOS |
+| Ads | Google AdMob + popup GDPR (UMP) | Android, iOS |
 | Analytics | Facebook SDK, Firebase Analytics, GameAnalytics | Android, iOS |
+| Quyền riêng tư | App Tracking Transparency (ATT) | iOS |
 | Khác | Firebase Crashlytics, Remote Config, Push (FCM) | Android, iOS |
 
 Yêu cầu: Unity 2022.3 LTS trở lên, đã cài Android Build Support và/hoặc iOS Build Support.
@@ -64,6 +65,10 @@ int lives = (int)Services.RemoteConfig.GetInt("start_lives", 3);
 // Push
 Services.Push.OnTokenReceived += token => { };
 
+// ATT (iOS): tắt "Hỏi ngay khi khởi tạo" trong cửa sổ nếu muốn tự hỏi đúng lúc
+Services.Tracking.Request(status => { });       // Authorized / Denied / Restricted / NotSupported (Android)
+bool canTrack = Services.Tracking.IsAllowed;
+
 // Cloud Save
 Services.CloudSave.Load(json => ApplySave(json));                // gọi được trước khi Initialize xong
 Services.CloudSave.Save(JsonUtility.ToJson(state), state.level); // tham số thứ 2 = tiến trình (càng lớn càng xa)
@@ -91,7 +96,7 @@ Module nào đang tắt hoặc chưa khởi tạo xong thì lời gọi không l
 | IAP | Khai báo sản phẩm (ID và loại) trong cửa sổ. Muốn xác thực receipt thì chạy `Services > In-App Purchasing > Receipt Validation Obfuscator` rồi bật "Xác thực receipt". |
 | GPGS | `Window > Google Play Games > Setup > Android setup`, dán Resources XML từ Play Console và bật Saved Games cho game. |
 | iCloud | Bật iCloud cho App ID trên Apple Developer. Build iOS tự thêm quyền iCloud Key-Value Storage. |
-| ATT (iOS) | Khi bật AdMob hoặc Facebook, build iOS tự thêm `NSUserTrackingUsageDescription` (sửa nội dung trong cửa sổ). |
+| ATT (iOS) | Bật module ATT. Build iOS tự thêm `NSUserTrackingUsageDescription` (sửa lời xin quyền trong cửa sổ) và framework AppTrackingTransparency. Mặc định popup hiện lúc khởi tạo, trước khi quảng cáo và analytics chạy. Nếu không bật ATT thì trên iOS mọi SDK chạy chế độ không cá nhân hoá, và cửa sổ cảnh báo khi bạn bật AdMob/Facebook mà thiếu ATT. |
 | GDPR khi không có AdMob | Popup GDPR có sẵn là của AdMob (UMP). Game chỉ dùng Facebook mà cần hỏi người chơi EU trên Android thì tự làm popup, cài `IConsentService` và gọi `Services.SetConsentProvider(myConsent)` trong `Awake` của scene đầu tiên (trước khi tự khởi tạo chạy) hoặc trước khi gọi `Initialize`. |
 
 ## 5. Checklist test trên máy thật
@@ -99,7 +104,8 @@ Module nào đang tắt hoặc chưa khởi tạo xong thì lời gọi không l
 - [ ] Rewarded hiện quảng cáo test và trả `true` khi xem xong.
 - [ ] Mua sản phẩm test thì vật phẩm được cấp qua `OnPurchaseGranted`.
 - [ ] Save, xoá app, cài lại, Load ra được tiến trình cũ (Android qua GPGS, iOS qua iCloud).
-- [ ] Popup GDPR hiện ở lần mở đầu khi ở EU (dùng test device của UMP), và popup ATT hiện trên iOS.
+- [ ] Popup GDPR hiện ở lần mở đầu khi ở EU (dùng test device của UMP).
+- [ ] Popup ATT hiện trên iOS ở lần mở đầu (xoá app cài lại để thấy lại), chọn "Ask App Not to Track" thì `Services.Tracking.IsAllowed` là `false`.
 - [ ] Event hiện trong DebugView của Firebase, Events Manager của Facebook và dashboard của GameAnalytics.
 
 ## Phát triển package
