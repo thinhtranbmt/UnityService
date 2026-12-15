@@ -1,0 +1,7 @@
+{
+  "name": "UnityService.Module.ICloud",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_ICLOUD"]
+}

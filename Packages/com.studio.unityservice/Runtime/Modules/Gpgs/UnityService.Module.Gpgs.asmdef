@@ -1,0 +1,8 @@
+{
+  "name": "UnityService.Module.Gpgs",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime", "Google.Play.Games"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_GPGS", "US_HAS_GPGS"],
+  "versionDefines": [{ "name": "com.google.play.games", "expression": "0.0.0", "define": "US_HAS_GPGS" }]
+}
