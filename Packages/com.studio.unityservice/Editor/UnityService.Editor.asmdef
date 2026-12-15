@@ -1,0 +1,9 @@
+{
+  "name": "UnityService.Editor",
+  "rootNamespace": "UnityService.Editor",
+  "references": ["UnityService.Runtime"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": true
+}

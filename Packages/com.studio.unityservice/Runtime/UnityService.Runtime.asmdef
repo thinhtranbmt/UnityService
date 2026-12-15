@@ -1,0 +1,6 @@
+{
+  "name": "UnityService.Runtime",
+  "rootNamespace": "UnityService",
+  "references": [],
+  "autoReferenced": true
+}

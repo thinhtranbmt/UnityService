@@ -1,0 +1,10 @@
+{
+  "name": "com.studio.unityservice",
+  "displayName": "Unity Service",
+  "version": "0.1.0",
+  "unity": "2022.3",
+  "description": "Bộ service tích hợp sẵn: Cloud Save (GPGS/iCloud), Unity IAP, AdMob, Facebook, Firebase, GameAnalytics — bật/tắt từng module trong Editor.",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
+  }
+}
