@@ -1,0 +1,8 @@
+{
+  "name": "UnityService.Module.GameAnalytics",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime", "GameAnalyticsSDK"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_GA", "US_HAS_GA"],
+  "versionDefines": [{ "name": "com.gameanalytics.sdk", "expression": "0.0.0", "define": "US_HAS_GA" }]
+}

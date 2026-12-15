@@ -66,6 +66,7 @@ namespace UnityService.Editor
                 var m = ModuleCatalog.Get(a.ModuleId);
                 RemoveFiles(m, manifest);
                 if (m.IsUpm) manifest.RemoveDependency(m.PackageName);
+                foreach (var folder in m.GeneratedFolders) _io.DeleteFolder(folder);
                 result.Applied.Add(a.ToString());
             }
             foreach (var a in adds)
@@ -95,6 +96,7 @@ namespace UnityService.Editor
             manifest.PruneScopedRegistry(ModuleCatalog.OpenUpmUrl,
                 ModuleCatalog.All.Where(m => m.Source == SourceType.OpenUpm).Select(m => m.PackageName));
             _io.WriteManifest(manifest.ToJson());
+            if (removals.Count > 0 || adds.Any(a => a.Kind == InstallActionKind.Update)) _io.CleanAndroidResolverOutput();
 
             // 3. Final installed set → defines + record.
             var final = new HashSet<string>(installedBefore.Keys);

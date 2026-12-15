@@ -43,7 +43,8 @@ namespace UnityService.Editor
                 PackageName = "com.google.firebase.app", Source = SourceType.Tgz,
                 VersionSource = VersionSourceKind.GitHubRelease, GitHubRepo = FirebaseRepo,
                 DownloadUrlTemplate = FirebaseTgz.Replace("{name}", "com.google.firebase.app"),
-                DefaultVersion = FirebaseVersion, DependsOn = new[] { "edm4u" } },
+                DefaultVersion = FirebaseVersion, DependsOn = new[] { "edm4u" },
+                GeneratedFolders = new[] { "Assets/GeneratedLocalRepo/Firebase" } },
 
             // Cloud Save
             new ModuleDescriptor { Id = "gpgs", DisplayName = "Google Play Games Saved Games", Group = "Cloud Save", Define = "US_GPGS",
@@ -62,7 +63,8 @@ namespace UnityService.Editor
             // Ads
             new ModuleDescriptor { Id = "admob", DisplayName = "Google AdMob", Group = "Ads", Define = "US_ADMOB",
                 PackageName = "com.google.ads.mobile", Source = SourceType.OpenUpm, VersionSource = VersionSourceKind.OpenUpm,
-                DefaultVersion = "11.7.0", DependsOn = new[] { "edm4u" }, Description = "Quảng cáo + xin quyền GDPR/ATT." },
+                DefaultVersion = "11.7.0", DependsOn = new[] { "edm4u" }, Description = "Quảng cáo + xin quyền GDPR/ATT.",
+                GeneratedFolders = new[] { "Assets/GoogleMobileAds" } },
 
             // Analytics
             new ModuleDescriptor { Id = "fb", DisplayName = "Facebook SDK", Group = "Analytics", Define = "US_FB",
@@ -77,7 +79,8 @@ namespace UnityService.Editor
             Firebase("fa", "analytics", "Firebase Analytics", "Analytics", "US_FA", "Theo dõi hành vi người chơi."),
             new ModuleDescriptor { Id = "ga", DisplayName = "GameAnalytics", Group = "Analytics", Define = "US_GA",
                 PackageName = "com.gameanalytics.sdk", Source = SourceType.OpenUpm, VersionSource = VersionSourceKind.OpenUpm,
-                DefaultVersion = "8.4.0", Description = "Analytics chuyên cho game." },
+                DefaultVersion = "8.4.0", Description = "Analytics chuyên cho game.",
+                GeneratedFolders = new[] { "Assets/Resources/GameAnalytics" } },
 
             // Other
             Firebase("crash", "crashlytics", "Firebase Crashlytics", "Khác", "US_CRASH", "Báo lỗi crash."),

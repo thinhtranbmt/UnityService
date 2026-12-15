@@ -116,3 +116,27 @@ namespace UnityService.Tests
         }
     }
 }
+
+namespace UnityService.Tests
+{
+    public class InstallExecutorCleanupTests
+    {
+        [Test]
+        public void Remove_DeletesGeneratedFolders_AndCleansResolverOutput()
+        {
+            var dl = new FakeDownloader(); var io = new FakeProjectIO();
+            InstallResult Run(string[] sel)
+            {
+                var installed = InstalledScanner.Scan(ManifestDocument.Parse(io.Manifest), "/nonexistent", io.Record);
+                var plan = InstallPlanner.Plan(sel, installed, new System.Collections.Generic.Dictionary<string, string>());
+                return new InstallExecutor(dl, io, _ => true).Execute(plan, installed);
+            }
+            Run(new[] { "fa", "admob" });
+            io.Calls.Clear();
+            Run(new string[0]);
+            CollectionAssert.Contains(io.Calls, "delete:Assets/GeneratedLocalRepo/Firebase");
+            CollectionAssert.Contains(io.Calls, "delete:Assets/GoogleMobileAds");
+            CollectionAssert.Contains(io.Calls, "cleanResolver");
+        }
+    }
+}

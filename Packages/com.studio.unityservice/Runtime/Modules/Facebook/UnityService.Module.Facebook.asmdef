@@ -1,0 +1,9 @@
+{
+  "name": "UnityService.Module.Facebook",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Facebook.Unity.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_FB"]
+}

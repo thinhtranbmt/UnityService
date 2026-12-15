@@ -67,6 +67,30 @@ namespace UnityService.Editor
             UnityEditor.PackageManager.Client.Resolve();
         }
 
+        static readonly string[] ResolverTemplates = { "mainTemplate.gradle", "settingsTemplate.gradle", "launcherTemplate.gradle", "baseProjectTemplate.gradle" };
+
+        public void CleanAndroidResolverOutput()
+        {
+            var manifest = ManifestDocument.Parse(ReadManifest());
+            bool Exists(string src)
+            {
+                if (src.StartsWith("Packages/"))
+                {
+                    var pkg = src.Split('/')[1];
+                    return manifest.GetDependency(pkg) != null || Directory.Exists(Path.Combine(ProjectRoot, "Packages", pkg));
+                }
+                return File.Exists(Path.Combine(ProjectRoot, src));
+            }
+            foreach (var name in ResolverTemplates)
+            {
+                var path = Path.Combine(ProjectRoot, "Assets", "Plugins", "Android", name);
+                if (!File.Exists(path)) continue;
+                var text = File.ReadAllText(path);
+                var cleaned = ResolverCleaner.Clean(text, Exists);
+                if (cleaned != text) File.WriteAllText(path, cleaned);
+            }
+        }
+
         public void RunEdm4uResolve()
         {
             // EDM4U resolves automatically on build; trigger now if it is already loaded.

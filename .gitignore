@@ -19,3 +19,16 @@
 # Dev project only: SDKs downloaded by the tool (games commit theirs)
 /Packages/UnityServiceTgz/
 /Packages/UnityServiceTgz.meta
+# Dev project only: files SDKs generate while modules are installed for testing
+/Assets/FacebookSDK/
+/Assets/FacebookSDK.meta
+/Assets/GeneratedLocalRepo/
+/Assets/GeneratedLocalRepo.meta
+/Assets/GoogleMobileAds/
+/Assets/GoogleMobileAds.meta
+/Assets/Plugins/
+/Assets/Plugins.meta
+/Assets/Resources/
+/Assets/Resources.meta
+/Assets/ExternalDependencyManager/
+/Assets/ExternalDependencyManager.meta

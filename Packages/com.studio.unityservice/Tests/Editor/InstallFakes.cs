@@ -38,5 +38,6 @@ namespace UnityService.Tests
         public void WriteRecord(IEnumerable<string> ids) { Record = new List<string>(ids); Calls.Add("record"); }
         public void ResolvePackages() => Calls.Add("resolve");
         public void RunEdm4uResolve() => Calls.Add("edm");
+        public void CleanAndroidResolverOutput() => Calls.Add("cleanResolver");
     }
 }

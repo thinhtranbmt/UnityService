@@ -24,5 +24,7 @@ namespace UnityService.Editor
         void WriteRecord(IEnumerable<string> ids);
         void ResolvePackages();
         void RunEdm4uResolve();
+        /// <summary>Drops EDM4U-generated gradle lines whose source SDK is gone.</summary>
+        void CleanAndroidResolverOutput();
     }
 }

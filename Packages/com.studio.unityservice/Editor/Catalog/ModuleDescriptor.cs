@@ -23,6 +23,8 @@ namespace UnityService.Editor
         public string DefaultVersion;
         public string[] DependsOn = new string[0];
         public string[] Platforms = { "Android", "iOS" };
+        /// <summary>Folders the SDK generates in Assets/ (settings, local maven repo); deleted on removal.</summary>
+        public string[] GeneratedFolders = new string[0];
         public bool Hidden;
         public string Description;
 

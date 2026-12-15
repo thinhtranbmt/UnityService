@@ -67,8 +67,14 @@ namespace UnityService.Editor
         static void SyncGameAnalytics(UnityServiceSettings s)
         {
             var t = FindType("GameAnalyticsSDK.Setup.Settings");
-            var inst = t == null ? null : Resources.Load("GameAnalytics/Settings", t) as ScriptableObject;
-            if (inst == null) return;
+            if (t == null) return;
+            var inst = Resources.Load("GameAnalytics/Settings", t) as ScriptableObject;
+            if (inst == null)
+            {
+                System.IO.Directory.CreateDirectory("Assets/Resources/GameAnalytics");
+                inst = ScriptableObject.CreateInstance(t);
+                AssetDatabase.CreateAsset(inst, "Assets/Resources/GameAnalytics/Settings.asset");
+            }
             var platforms = t.GetMethod("AddPlatform", Any);
             var getPlatforms = t.GetProperty("Platforms", Any)?.GetValue(inst) as System.Collections.IList;
             var updateKey = t.GetMethod("UpdateGameKey", Any);
