@@ -774,9 +774,9 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: US_ADMOB;UNITY_EDM_DISABLED;US_IAP
+    Android: UNITY_EDM_DISABLED;US_FA
     Standalone: UNITY_EDM_DISABLED
-    iPhone: US_ADMOB;UNITY_EDM_DISABLED;US_IAP
+    iPhone: UNITY_EDM_DISABLED;US_FA
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend: {}

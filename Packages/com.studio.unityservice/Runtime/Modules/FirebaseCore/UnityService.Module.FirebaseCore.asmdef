@@ -1,0 +1,10 @@
+{
+  "name": "UnityService.Module.FirebaseCore",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Firebase.App.dll", "Firebase.Platform.dll", "Firebase.TaskExtension.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_HAS_FIREBASE_APP"],
+  "versionDefines": [{ "name": "com.google.firebase.app", "expression": "0.0.0", "define": "US_HAS_FIREBASE_APP" }]
+}

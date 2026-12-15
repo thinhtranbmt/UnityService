@@ -15,3 +15,7 @@
 .idea/
 .DS_Store
 # NOTE: Packages/UnityServiceTgz/ is intentionally committed
+
+# Dev project only: SDKs downloaded by the tool (games commit theirs)
+/Packages/UnityServiceTgz/
+/Packages/UnityServiceTgz.meta

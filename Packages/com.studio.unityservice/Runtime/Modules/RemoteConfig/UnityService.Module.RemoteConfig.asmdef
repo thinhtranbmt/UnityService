@@ -1,0 +1,10 @@
+{
+  "name": "UnityService.Module.RemoteConfig",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime", "UnityService.Module.FirebaseCore"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Firebase.App.dll", "Firebase.Platform.dll", "Firebase.TaskExtension.dll", "Firebase.RemoteConfig.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_RC", "US_HAS_RC"],
+  "versionDefines": [{ "name": "com.google.firebase.remote-config", "expression": "0.0.0", "define": "US_HAS_RC" }]
+}

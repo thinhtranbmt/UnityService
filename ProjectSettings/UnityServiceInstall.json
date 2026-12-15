@@ -1,7 +1,7 @@
 {
   "installedByTool": [
     "edm4u",
-    "iap",
-    "admob"
+    "firebase-app",
+    "fa"
   ]
 }

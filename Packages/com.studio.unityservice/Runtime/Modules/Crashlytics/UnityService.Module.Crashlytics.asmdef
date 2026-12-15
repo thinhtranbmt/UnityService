@@ -1,0 +1,10 @@
+{
+  "name": "UnityService.Module.Crashlytics",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime", "UnityService.Module.FirebaseCore"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Firebase.App.dll", "Firebase.Platform.dll", "Firebase.TaskExtension.dll", "Firebase.Crashlytics.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_CRASH", "US_HAS_CRASH"],
+  "versionDefines": [{ "name": "com.google.firebase.crashlytics", "expression": "0.0.0", "define": "US_HAS_CRASH" }]
+}

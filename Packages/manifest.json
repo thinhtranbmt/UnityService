@@ -38,8 +38,8 @@
     "com.unity.test-framework": "1.5.1",
     "com.unity.nuget.newtonsoft-json": "3.2.1",
     "com.google.external-dependency-manager": "1.2.190",
-    "com.google.ads.mobile": "11.7.0",
-    "com.unity.purchasing": "5.6.2"
+    "com.google.firebase.app": "file:UnityServiceTgz/com.google.firebase.app-14.2.0.tgz",
+    "com.google.firebase.analytics": "file:UnityServiceTgz/com.google.firebase.analytics-14.2.0.tgz"
   },
   "testables": [
     "com.studio.unityservice"
@@ -49,8 +49,7 @@
       "name": "package.openupm.com",
       "url": "https://package.openupm.com",
       "scopes": [
-        "com.google.external-dependency-manager",
-        "com.google.ads.mobile"
+        "com.google.external-dependency-manager"
       ]
     }
   ]

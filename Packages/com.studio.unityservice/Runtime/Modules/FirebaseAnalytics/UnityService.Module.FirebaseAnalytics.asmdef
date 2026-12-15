@@ -1,0 +1,10 @@
+{
+  "name": "UnityService.Module.FirebaseAnalytics",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime", "UnityService.Module.FirebaseCore"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Firebase.App.dll", "Firebase.Platform.dll", "Firebase.TaskExtension.dll", "Firebase.Analytics.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_FA", "US_HAS_FA"],
+  "versionDefines": [{ "name": "com.google.firebase.analytics", "expression": "0.0.0", "define": "US_HAS_FA" }]
+}
