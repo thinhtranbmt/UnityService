@@ -95,6 +95,7 @@ namespace UnityService
         {
             _ads = null; _iap = null; _rc = null; _push = null; _crash = null;
             _sinks = new List<IAnalyticsSink>(); _analytics = new AnalyticsHub();
+            ResetCloudSaveForTests();
             _initStarted = false; IsInitialized = false; OnInitialized = null;
             _pendingReady.Clear(); Settings = null;
         }
