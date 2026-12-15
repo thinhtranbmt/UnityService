@@ -28,6 +28,12 @@ namespace UnityService
         public static event Action OnInitialized;
 
         internal static UnityServiceSettings Settings { get; set; }
+        internal static IScheduler Scheduler { get; set; } = UnityScheduler.Instance;
+        const float ServiceTimeoutSeconds = 10f;
+        const float ConsentTimeoutSeconds = 30f;
+
+        /// <summary>Last consent answer (all false until asked).</summary>
+        public static ConsentResult Consent { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoInitialize()
@@ -53,6 +59,29 @@ namespace UnityService
             _sinks = new List<IAnalyticsSink>();
             foreach (var f in ModuleRegistry.AnalyticsSinks) { var s = f(); if (s != null) _sinks.Add(s); }
 
+            bool consentRequired = Settings.IsEnabled("admob") || Settings.IsEnabled("fb");
+            if (!consentRequired) { InitServices(); return; }
+
+            var consent = ModuleRegistry.Consent?.Invoke() ?? new DefaultConsentService();
+            bool answered = false;
+            void OnConsent(ConsentResult c)
+            {
+                if (answered) return;
+                answered = true;
+                Consent = c;
+                InitServices();
+            }
+            Scheduler?.After(ConsentTimeoutSeconds, () => OnConsent(new ConsentResult())); // no answer → non-personalized
+            try { consent.Request(c => MainThread.Post(() => OnConsent(c))); }
+            catch (Exception e) { Debug.LogException(e); OnConsent(new ConsentResult()); }
+        }
+
+        static void InitServices()
+        {
+            foreach (var sink in _sinks)
+            {
+                try { sink.SetConsent(Consent); } catch (Exception e) { Debug.LogException(e); }
+            }
             var steps = new List<Action<Action<bool>>>();
             if (_crash != null) steps.Add(_crash.Initialize);
             foreach (var sink in _sinks) steps.Add(sink.Initialize);
@@ -76,6 +105,7 @@ namespace UnityService
                     called = true;
                     if (--remaining == 0) done();
                 }
+                Scheduler?.After(ServiceTimeoutSeconds, () => Callback(false));
                 try { step(Callback); }
                 catch (Exception e) { Debug.LogException(e); Callback(false); }
             }
@@ -97,7 +127,7 @@ namespace UnityService
             _sinks = new List<IAnalyticsSink>(); _analytics = new AnalyticsHub();
             ResetCloudSaveForTests();
             _initStarted = false; IsInitialized = false; OnInitialized = null;
-            _pendingReady.Clear(); Settings = null;
+            _pendingReady.Clear(); Settings = null; Scheduler = UnityScheduler.Instance; Consent = default;
         }
     }
 }
