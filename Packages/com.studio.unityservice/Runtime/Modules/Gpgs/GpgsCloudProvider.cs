@@ -48,14 +48,21 @@ namespace UnityService.Modules
         {
             try
             {
-                Open((client, meta) =>
+                Open((client, meta) => client.ReadBinaryData(meta, (readStatus, existingBytes) =>
                 {
+                    // Never commit over a save that is further ahead (e.g. this device has not synced yet).
+                    var existing = readStatus == SavedGameRequestStatus.Success ? CloudPayload.FromBytes(existingBytes) : null;
+                    if (readStatus != SavedGameRequestStatus.Success || (existing != null && existing.progress > data.progress))
+                    {
+                        onDone(false);
+                        return;
+                    }
                     var update = new SavedGameMetadataUpdate.Builder()
                         .WithUpdatedPlayedTime(TimeSpan.FromMilliseconds(Math.Max(0, data.progress)))
                         .WithUpdatedDescription("Progress " + data.progress)
                         .Build();
                     client.CommitUpdate(meta, update, CloudPayload.ToBytes(data), (status, _) => onDone(status == SavedGameRequestStatus.Success));
-                }, () => onDone(false));
+                }), () => onDone(false));
             }
             catch (Exception e) { Debug.LogWarning("[UnityService] GPGS upload: " + e.Message); onDone(false); }
         }

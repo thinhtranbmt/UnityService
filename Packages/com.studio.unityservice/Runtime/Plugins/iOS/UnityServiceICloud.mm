@@ -29,3 +29,18 @@ extern "C" bool UnityService_ICloudSave(const char* value)
     [store setString:[NSString stringWithUTF8String:value] forKey:kUnityServiceKey];
     return [store synchronize];
 }
+
+typedef void (*UnityServiceICloudChanged)(void);
+static id gUnityServiceObserver = nil;
+
+// Fires when iCloud delivers values from the server (incl. the initial sync on a new device).
+extern "C" void UnityService_ICloudObserve(UnityServiceICloudChanged cb)
+{
+    if (gUnityServiceObserver != nil) return;
+    gUnityServiceObserver = [[NSNotificationCenter defaultCenter]
+        addObserverForName:NSUbiquitousKeyValueStoreDidChangeExternallyNotification
+                    object:[NSUbiquitousKeyValueStore defaultStore]
+                     queue:[NSOperationQueue mainQueue]
+                usingBlock:^(NSNotification* note) { cb(); }];
+    [[NSUbiquitousKeyValueStore defaultStore] synchronize];
+}
