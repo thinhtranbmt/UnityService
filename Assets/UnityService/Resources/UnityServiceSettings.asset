@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: UnityServiceSettings
   m_EditorClassIdentifier: UnityService.Runtime::UnityService.UnityServiceSettings
   enabledModules:
+  - iap
   - admob
   autoInitialize: 1
   admobAndroidAppId: 

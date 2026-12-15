@@ -1,0 +1,8 @@
+{
+  "name": "UnityService.Module.Iap",
+  "rootNamespace": "UnityService.Modules",
+  "references": ["UnityService.Runtime", "Unity.Purchasing", "Unity.Purchasing.Security"],
+  "autoReferenced": false,
+  "defineConstraints": ["US_IAP", "US_HAS_IAP"],
+  "versionDefines": [{ "name": "com.unity.purchasing", "expression": "5.0.0", "define": "US_HAS_IAP" }]
+}
