@@ -44,6 +44,10 @@ namespace UnityService.Editor
                 options = BuildOptions.Development,
             };
             var report = BuildPipeline.BuildPlayer(options);
+            foreach (var step in report.steps)
+                foreach (var m in step.messages)
+                    if (m.type == LogType.Error || m.type == LogType.Exception)
+                        Debug.Log("[UnityService] build error: " + m.content.Split('\n')[0]);
             Debug.Log($"[UnityService] build {target}: {report.summary.result} ({report.summary.totalErrors} errors)");
             EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }

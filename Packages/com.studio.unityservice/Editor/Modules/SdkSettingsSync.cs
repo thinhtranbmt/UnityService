@@ -51,12 +51,21 @@ namespace UnityService.Editor
             AssetDatabase.SaveAssets();
         }
 
+        public const string FacebookSettingsPath = "Assets/FacebookSDK/SDK/Resources/FacebookSettings.asset";
+
         static void SyncFacebook(UnityServiceSettings s)
         {
             var t = FindType("Facebook.Unity.Settings.FacebookSettings");
             if (t == null) return;
             var inst = t.GetProperty("Instance", Any)?.GetValue(null) as ScriptableObject;
             if (inst == null) return;
+            // The SDK's Instance lives only in memory until its own editor menu saves it: save it ourselves,
+            // or the App ID never reaches the build.
+            if (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(inst)))
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FacebookSettingsPath));
+                AssetDatabase.CreateAsset(inst, FacebookSettingsPath);
+            }
             SetMember(inst, "AppIds", new System.Collections.Generic.List<string> { s.fbAppId ?? "0" });
             SetMember(inst, "ClientTokens", new System.Collections.Generic.List<string> { s.fbClientToken ?? "" });
             SetMember(inst, "AppLabels", new System.Collections.Generic.List<string> { Application.productName });

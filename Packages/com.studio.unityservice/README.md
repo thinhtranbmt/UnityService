@@ -74,7 +74,7 @@ Module nào đang tắt hoặc chưa khởi tạo xong thì lời gọi không l
 
 ### Cloud save hoạt động thế nào
 
-- Dữ liệu luôn được ghi trên máy trước, trong `persistentDataPath`. File được ghi an toàn: nếu app bị tắt giữa chừng thì vẫn còn bản `.bak` để khôi phục.
+- Dữ liệu luôn được ghi trên máy trước, trong `persistentDataPath`. File được ghi an toàn: nếu app bị tắt giữa chừng thì lần mở sau đọc lại bản vừa ghi xong (`.tmp`), hoặc bản trước đó (`.bak`).
 - `Load` chờ bản trên cloud tối đa `Cloud load timeout` (mặc định 5 giây). Hết thời gian hoặc đang offline thì trả về bản trên máy.
 - Nếu bản trên máy và bản trên cloud khác nhau, **bản có `progress` lớn hơn được giữ**. Nếu progress bằng nhau, bản mới hơn được giữ. Muốn người chơi tự chọn thì bật "Hỏi người chơi khi save xung đột" rồi gán `Services.CloudSave.ConflictResolver`.
 - Nếu bản trên cloud về muộn mà xa hơn, game nhận event `OnNewerCloudSave`. Trong lúc chưa xử lý event này, `Save` chỉ ghi trên máy, không đẩy lên cloud, để không ghi đè làm mất tiến trình.
@@ -92,6 +92,7 @@ Module nào đang tắt hoặc chưa khởi tạo xong thì lời gọi không l
 | GPGS | `Window > Google Play Games > Setup > Android setup`, dán Resources XML từ Play Console và bật Saved Games cho game. |
 | iCloud | Bật iCloud cho App ID trên Apple Developer. Build iOS tự thêm quyền iCloud Key-Value Storage. |
 | ATT (iOS) | Khi bật AdMob hoặc Facebook, build iOS tự thêm `NSUserTrackingUsageDescription` (sửa nội dung trong cửa sổ). |
+| GDPR khi không có AdMob | Popup GDPR có sẵn là của AdMob (UMP). Game chỉ dùng Facebook mà cần hỏi người chơi EU trên Android thì tự làm popup, cài `IConsentService` và gọi `Services.SetConsentProvider(myConsent)` trong `Awake` của scene đầu tiên (trước khi tự khởi tạo chạy) hoặc trước khi gọi `Initialize`. |
 
 ## 5. Checklist test trên máy thật
 
@@ -106,7 +107,9 @@ Module nào đang tắt hoặc chưa khởi tạo xong thì lời gọi không l
 Project chứa package này cũng là project test:
 
 ```bash
-tools/test.sh EditMode            # unit test
+tools/test.sh EditMode            # unit test (Editor, SDK giả)
+tools/test.sh PlayMode            # test chạy trong Play Mode: frame, timer, thread, file thật
+TARGET=iOS tools/test.sh PlayMode # Play Mode với module bật (Editor dùng SDK thật)
 tools/apply.sh "iap,admob"        # cài các module (để trống = gỡ hết)
 tools/compile.sh Android          # compile cho Android (hoặc iOS)
 tools/build.sh android            # build APK hoặc Xcode project từ Assets/Sample

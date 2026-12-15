@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <projectSettings>
   <projectSetting name="Google.IOSResolver.AllowEmptyPodfileGeneration" value="False" />
+  <projectSetting name="Google.IOSResolver.Enabled" value="True" />
+  <projectSetting name="Google.IOSResolver.PodfileEnabled" value="True" />
 </projectSettings>

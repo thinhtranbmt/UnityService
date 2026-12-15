@@ -35,7 +35,9 @@ namespace UnityService
                 case uint ui: return (long)ui;
                 case float f: return (double)f;
                 case decimal d: return (double)d;
-                default: return Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture);
+                default:
+                    try { return Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) ?? ""; }
+                    catch (Exception) { return v.GetType().Name; }
             }
         }
     }

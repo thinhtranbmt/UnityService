@@ -20,7 +20,8 @@ namespace UnityService.Modules
         StoreController _store;
         object _validator; // CrossPlatformValidator exists only in Android/iOS player builds
         Action<bool> _initDone;
-        readonly Dictionary<string, Action<bool>> _pendingBuys = new Dictionary<string, Action<bool>>();
+        readonly PendingCallbacks _pendingBuys = new PendingCallbacks();
+        readonly List<Action<bool>> _pendingRestores = new List<Action<bool>>();
         readonly HashSet<string> _owned = new HashSet<string>();
         readonly Dictionary<string, IapProductType> _types = new Dictionary<string, IapProductType>();
 
@@ -39,6 +40,7 @@ namespace UnityService.Modules
             _store.OnPurchaseConfirmed += OnConfirmed;
             _store.OnPurchaseFailed += OnFailed;
             _store.OnPurchasesFetched += OnFetched;
+            _store.OnPurchasesFetchFailed += _ => FinishRestores(false);
             _store.OnProductsFetched += _ => { _store.FetchPurchases(); FinishInit(true); };
             _store.OnProductsFetchFailed += _ => FinishInit(false);
             _store.ProcessPendingOrdersOnPurchasesFetched(true);
@@ -67,7 +69,7 @@ namespace UnityService.Modules
         {
             var product = _store?.GetProductById(productId);
             if (product == null || !product.availableToPurchase) { onDone?.Invoke(false); return; }
-            if (onDone != null) _pendingBuys[productId] = onDone;
+            _pendingBuys.Add(productId, onDone);
             _store.PurchaseProduct(product);
         }
 
@@ -78,8 +80,9 @@ namespace UnityService.Modules
                 _store.RestoreTransactions((ok, _) => MainThread.Post(() => onDone?.Invoke(ok)));
             else
             {
-                _store.FetchPurchases(); // Google Play restores automatically through fetched purchases
-                onDone?.Invoke(true);
+                // Google Play restores through fetched purchases: report once the fetch has finished.
+                if (onDone != null) _pendingRestores.Add(onDone);
+                _store.FetchPurchases();
             }
         }
 
@@ -121,14 +124,17 @@ namespace UnityService.Modules
         void OnFetched(Orders orders)
         {
             foreach (var o in orders.ConfirmedOrders) OnConfirmed(o);
+            FinishRestores(true);
         }
 
-        void CompleteBuy(string id, bool ok)
+        void FinishRestores(bool ok)
         {
-            if (!_pendingBuys.TryGetValue(id, out var cb)) return;
-            _pendingBuys.Remove(id);
-            cb(ok);
+            var cbs = _pendingRestores.ToArray();
+            _pendingRestores.Clear();
+            foreach (var cb in cbs) MainThread.Post(() => cb(ok));
         }
+
+        void CompleteBuy(string id, bool ok) => _pendingBuys.Complete(id, ok);
 
         bool IsValid(string receipt)
         {

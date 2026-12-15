@@ -24,6 +24,8 @@ namespace UnityService
             lock (Queue) Queue.Enqueue(a);
         }
 
+        internal static void ClearQueue() { lock (Queue) Queue.Clear(); }
+
         internal static void EnsureRunner()
         {
             if (_runner != null || !Application.isPlaying) return;

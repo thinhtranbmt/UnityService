@@ -30,10 +30,28 @@ namespace UnityService.Editor
         public static string TgzFileName(ModuleDescriptor m, string version) => $"{m.PackageName}-{version}.tgz";
         public static string DownloadUrl(ModuleDescriptor m, string version) => m.DownloadUrlTemplate.Replace("{version}", version);
 
+        /// <summary>
+        /// A removal the user declined keeps that module installed, so the modules it depends on
+        /// (e.g. EDM under an externally installed AdMob) must stay too.
+        /// </summary>
+        static List<InstallAction> KeepDependenciesOfDeclined(List<InstallAction> actions, IReadOnlyDictionary<string, InstalledModule> installedBefore)
+        {
+            while (true)
+            {
+                var removing = new HashSet<string>(actions.Where(a => a.Kind == InstallActionKind.Remove).Select(a => a.ModuleId));
+                var kept = installedBefore.Keys.Where(id => !removing.Contains(id))
+                    .Concat(actions.Where(a => a.Kind != InstallActionKind.Remove).Select(a => a.ModuleId));
+                var needed = new HashSet<string>(ModuleCatalog.ExpandDependencies(kept));
+                var drop = actions.FirstOrDefault(a => a.Kind == InstallActionKind.Remove && needed.Contains(a.ModuleId));
+                if (drop == null) return actions;
+                actions.Remove(drop);
+            }
+        }
+
         public InstallResult Execute(List<InstallAction> plan, IReadOnlyDictionary<string, InstalledModule> installedBefore)
         {
             var result = new InstallResult();
-            var actions = plan.Where(a => !a.NeedsConfirmation || _confirm(a)).ToList();
+            var actions = KeepDependenciesOfDeclined(plan.Where(a => !a.NeedsConfirmation || _confirm(a)).ToList(), installedBefore);
             var removals = actions.Where(a => a.Kind == InstallActionKind.Remove).ToList();
             var adds = actions.Where(a => a.Kind != InstallActionKind.Remove).ToList();
 

@@ -74,10 +74,10 @@ namespace UnityService
                 _push.OnMessage += _pushFacade.DispatchMessage;
             }
 
-            bool consentRequired = Settings.IsEnabled("admob") || Settings.IsEnabled("fb");
+            bool consentRequired = Settings.IsEnabled("admob") || Settings.IsEnabled("fb") || _consentProvider != null;
             if (!consentRequired) { InitServices(); return; }
 
-            var consent = Create(ModuleRegistry.Consent) ?? new DefaultConsentService();
+            var consent = _consentProvider ?? Create(ModuleRegistry.Consent) ?? new DefaultConsentService();
             bool answered = false;
             void OnConsent(ConsentResult c)
             {
@@ -114,18 +114,25 @@ namespace UnityService
             catch (Exception e) { Debug.LogException(e); return null; } // a broken module stays off; the rest still start
         }
 
-        static void RunAll(List<Action<Action<bool>>> steps, Action done)
+        /// <summary>SDKs may call back on any thread: the count is locked and done() is posted to the main thread.</summary>
+        internal static void RunAll(List<Action<Action<bool>>> steps, Action done)
         {
             int remaining = steps.Count;
             if (remaining == 0) { done(); return; }
+            var gate = new object();
             foreach (var step in steps)
             {
                 bool called = false;
                 void Callback(bool ok)
                 {
-                    if (called) return;
-                    called = true;
-                    if (--remaining == 0) done();
+                    bool last;
+                    lock (gate)
+                    {
+                        if (called) return;
+                        called = true;
+                        last = --remaining == 0;
+                    }
+                    if (last) MainThread.Post(done);
                 }
                 Scheduler?.After(ServiceTimeoutSeconds, () => Callback(false));
                 try { step(Callback); }
@@ -146,6 +153,22 @@ namespace UnityService
             try { OnInitialized?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
         }
 
+        static IConsentService _consentProvider;
+
+        /// <summary>
+        /// Use your own GDPR/consent dialog instead of the built-in one (AdMob UMP, or ATT only).
+        /// Needed for Facebook-only games that must ask EU players on Android. Call before Initialize.
+        /// </summary>
+        public static void SetConsentProvider(IConsentService provider) => _consentProvider = provider;
+
+        /// <summary>Enter Play Mode without domain reload keeps statics: start every Play session clean.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        internal static void ResetOnPlay()
+        {
+            ResetForTests();
+            MainThread.ClearQueue();
+        }
+
         internal static void ResetForTests()
         {
             _ads = null; _iap = null; _rc = null; _push = null; _crash = null;
@@ -154,7 +177,7 @@ namespace UnityService
             _iapFacade = new IapFacade(() => IsInitialized && _iap != null ? _iap : NullIap.Instance);
             _pushFacade = new PushFacade();
             _initStarted = false; IsInitialized = false; OnInitialized = null;
-            _pendingReady.Clear(); Settings = null; Scheduler = UnityScheduler.Instance; Consent = default;
+            _pendingReady.Clear(); Settings = null; Scheduler = UnityScheduler.Instance; Consent = default; _consentProvider = null;
         }
     }
 }

@@ -10,13 +10,14 @@ namespace UnityService
         void Write(CloudSaveData d);
     }
 
-    /// <summary>Crash-safe file store: write .tmp, keep previous as .bak, then swap. Read falls back to .bak.</summary>
+    /// <summary>Crash-safe file store: write .tmp, keep previous as .bak, then swap. Read prefers a complete .tmp, falls back to .bak.</summary>
     public sealed class FileSaveStore : ILocalSaveStore
     {
         readonly string _path;
         public FileSaveStore(string path) { _path = path; }
 
-        public CloudSaveData Read() => TryRead(_path) ?? TryRead(_path + ".bak");
+        /// <summary>A readable .tmp only survives an interrupted Write, so it is the newest save.</summary>
+        public CloudSaveData Read() => TryRead(_path + ".tmp") ?? TryRead(_path) ?? TryRead(_path + ".bak");
 
         public void Write(CloudSaveData d)
         {

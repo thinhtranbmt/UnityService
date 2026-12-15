@@ -7,8 +7,8 @@ namespace UnityService.Modules
 {
     internal sealed class FirebaseAnalyticsSink : IAnalyticsSink
     {
-        const int MaxName = 40, MaxStringValue = 100;
         bool _ready;
+        readonly ReadyBuffer _early = new ReadyBuffer(100); // events that arrive before Firebase is ready (init may exceed Services' 10 s)
         ConsentResult? _consent;
 
         public string Id => "firebase";
@@ -21,6 +21,7 @@ namespace UnityService.Modules
                 FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
                 if (_consent.HasValue) ApplyConsent(_consent.Value);
             }
+            _early.SetReady(ok);
             onDone(ok);
         });
 
@@ -45,24 +46,19 @@ namespace UnityService.Modules
 
         public void LogEvent(string name, IReadOnlyDictionary<string, object> parameters)
         {
-            if (!_ready) return;
+            var eventName = FirebaseRules.EventName(name);
             var list = new List<Parameter>();
-            if (parameters != null)
-                foreach (var kv in parameters)
+            foreach (var kv in FirebaseRules.Params(parameters))
+            {
+                switch (kv.Value)
                 {
-                    var key = EventNames.ToIdentifier(kv.Key, MaxName);
-                    switch (kv.Value)
-                    {
-                        case long l: list.Add(new Parameter(key, l)); break;
-                        case double d: list.Add(new Parameter(key, d)); break;
-                        case bool b: list.Add(new Parameter(key, b ? 1L : 0L)); break;
-                        default:
-                            var s = kv.Value?.ToString() ?? "";
-                            list.Add(new Parameter(key, s.Length > MaxStringValue ? s.Substring(0, MaxStringValue) : s));
-                            break;
-                    }
+                    case long l: list.Add(new Parameter(kv.Key, l)); break;
+                    case double d: list.Add(new Parameter(kv.Key, d)); break;
+                    default: list.Add(new Parameter(kv.Key, (string)kv.Value)); break;
                 }
-            FirebaseAnalytics.LogEvent(EventNames.ToIdentifier(name, MaxName), list.ToArray());
+            }
+            var args = list.ToArray();
+            _early.Run(() => FirebaseAnalytics.LogEvent(eventName, args));
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

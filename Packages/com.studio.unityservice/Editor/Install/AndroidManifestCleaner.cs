@@ -20,6 +20,8 @@ namespace UnityService.Editor
         }
 
         const string AndroidNs = "http://schemas.android.com/apk/res/android";
+        /// <summary>Attributes Unity's own default manifest puts on &lt;application&gt;; anything else was added by the developer.</summary>
+        static readonly string[] DefaultAppAttributes = { "label", "icon", "roundIcon", "theme", "debuggable", "isGame", "banner" };
         static readonly string[] Components = { "activity", "activity-alias", "service", "receiver", "provider", "meta-data" };
 
         public static Result Clean(string xml, IEnumerable<string> namePrefixes)
@@ -52,7 +54,8 @@ namespace UnityService.Editor
             var appChildren = app.ChildNodes.OfType<XmlElement>().ToList();
             bool onlyDefault = doc.DocumentElement.ChildNodes.OfType<XmlElement>().Count() == 1
                                && appChildren.Count == 1 && appChildren[0].Name == "activity"
-                               && appChildren[0].GetAttribute("name", AndroidNs).StartsWith("com.unity3d.player.");
+                               && appChildren[0].GetAttribute("name", AndroidNs).StartsWith("com.unity3d.player.")
+                               && app.Attributes.OfType<XmlAttribute>().All(a => DefaultAppAttributes.Contains(a.LocalName));
             return new Result { Xml = doc.OuterXml, Changed = true, DeleteFile = onlyDefault };
         }
 

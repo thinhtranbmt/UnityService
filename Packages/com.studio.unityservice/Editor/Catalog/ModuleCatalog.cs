@@ -53,6 +53,7 @@ namespace UnityService.Editor
             new ModuleDescriptor { Id = "gpgs", DisplayName = "Google Play Games Saved Games", Group = "Cloud Save", Define = "US_GPGS",
                 PackageName = "com.google.play.games", Source = SourceType.OpenUpm, VersionSource = VersionSourceKind.OpenUpm,
                 DefaultVersion = "2.3.0", DependsOn = new[] { "edm4u" }, Platforms = new[] { "Android" },
+                GeneratedFolders = new[] { "Assets/GooglePlayGames", "ProjectSettings/GooglePlayGameSettings.txt" }, // created on import
                 Description = "Sao lưu save lên Google Play (Android)." },
             new ModuleDescriptor { Id = "icloud", DisplayName = "iCloud (plugin nội bộ)", Group = "Cloud Save", Define = "US_ICLOUD",
                 Source = SourceType.Internal, VersionSource = VersionSourceKind.None, Platforms = new[] { "iOS" },

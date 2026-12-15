@@ -7,6 +7,7 @@ XML="$ROOT/Logs/test-$PLATFORM.xml"; LOG="$ROOT/Logs/test-$PLATFORM.log"
 rm -f "$XML"
 ARGS=(-batchmode -nographics -projectPath "$ROOT" -runTests -testPlatform "$PLATFORM" -testResults "$XML" -logFile "$LOG")
 [ -n "$FILTER" ] && ARGS+=(-testFilter "$FILTER")
+[ -n "${TARGET:-}" ] && ARGS+=(-buildTarget "$TARGET")   # e.g. TARGET=Android / iOS / StandaloneOSX
 "$UNITY" "${ARGS[@]}"
 CODE=$?
 if [ ! -f "$XML" ]; then

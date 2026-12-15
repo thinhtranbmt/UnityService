@@ -22,7 +22,13 @@ namespace UnityService
         public static void RegisterCrash(Func<ICrashService> f) => Crash = f;
         public static void RegisterCloudProvider(Func<ICloudProvider> f) => CloudProvider = f;
         public static void RegisterConsent(Func<IConsentService> f) => Consent = f;
-        public static void RegisterAnalyticsSink(Func<IAnalyticsSink> f) { if (f != null) AnalyticsSinks.Add(f); }
+        /// <summary>Registering the same factory again (Enter Play Mode without domain reload) replaces it instead of duplicating.</summary>
+        public static void RegisterAnalyticsSink(Func<IAnalyticsSink> f)
+        {
+            if (f == null) return;
+            AnalyticsSinks.RemoveAll(x => x.Method == f.Method);
+            AnalyticsSinks.Add(f);
+        }
 
         internal static void ResetForTests()
         {

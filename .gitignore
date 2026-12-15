@@ -38,3 +38,6 @@
 /Assets/Editor Default Resources.meta
 /Builds/
 /ProjectSettings/UnityServicePendingCleanup.json
+
+# Unity Android native build temp
+/.utmp/
