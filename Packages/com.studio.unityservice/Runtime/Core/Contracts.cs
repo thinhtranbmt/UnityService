@@ -92,3 +92,12 @@ namespace UnityService
         void After(float seconds, Action action);
     }
 }
+
+namespace UnityService
+{
+    /// <summary>Optional for cloud providers that learn about remote changes (iCloud KVS external change).</summary>
+    public interface ICloudChangeSource
+    {
+        event System.Action OnCloudChanged;
+    }
+}

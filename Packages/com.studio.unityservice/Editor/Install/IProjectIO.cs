@@ -16,7 +16,9 @@ namespace UnityService.Editor
         void WriteManifest(string json);
         void PutTgz(string stagedPath, string fileName);
         void DeleteTgz(string fileName);
-        void InstallUnityPackage(string stagedPath, ModuleDescriptor module, string version);
+        /// <summary>Unpacks and fully reads a downloaded SDK package into staging; throws if it is corrupt. Returns the prepared path.</summary>
+        string PrepareUnityPackage(string stagedPath, ModuleDescriptor module);
+        void InstallUnityPackage(string preparedPath, ModuleDescriptor module, string version);
         void DeleteFolder(string assetPath);
         string ReadDefines(string platform);
         void WriteDefines(string platform, string defines);
@@ -30,5 +32,8 @@ namespace UnityService.Editor
         void CleanAndroidManifest(IEnumerable<string> namePrefixes);
         /// <summary>Version to use for a Unity built-in package (e.g. com.unity.ugui) in this editor.</summary>
         string BuiltInPackageVersion(string packageName);
+        /// <summary>Remember removed modules so their generated files are cleaned again after the next domain reload,
+        /// when the SDK's own editor code (which can regenerate them) is really gone.</summary>
+        void SchedulePostReloadCleanup(IEnumerable<string> moduleIds);
     }
 }

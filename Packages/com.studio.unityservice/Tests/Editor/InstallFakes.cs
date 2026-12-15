@@ -30,7 +30,17 @@ namespace UnityService.Tests
         public void WriteManifest(string json) { Manifest = json; ManifestWrites++; Calls.Add("manifest"); }
         public void PutTgz(string stagedPath, string fileName) => Calls.Add("put:" + fileName);
         public void DeleteTgz(string fileName) => Calls.Add("deltgz:" + fileName);
-        public void InstallUnityPackage(string stagedPath, ModuleDescriptor m, string version) => Calls.Add("import:" + m.Id + "@" + version);
+        public bool FailPrepare, FailImport;
+        public string PrepareUnityPackage(string stagedPath, ModuleDescriptor m)
+        {
+            if (FailPrepare) throw new System.IO.InvalidDataException("corrupt zip");
+            return stagedPath + ".prepared";
+        }
+        public void InstallUnityPackage(string preparedPath, ModuleDescriptor m, string version)
+        {
+            if (FailImport) throw new System.IO.IOException("disk full");
+            Calls.Add("import:" + m.Id + "@" + version);
+        }
         public void DeleteFolder(string assetPath) => Calls.Add("delete:" + assetPath);
         public string ReadDefines(string platform) => Defines[platform];
         public void WriteDefines(string platform, string defines) { Defines[platform] = defines; Calls.Add("defines:" + platform); }
@@ -41,5 +51,6 @@ namespace UnityService.Tests
         public void CleanAndroidResolverOutput() => Calls.Add("cleanResolver");
         public void CleanAndroidManifest(System.Collections.Generic.IEnumerable<string> prefixes) => Calls.Add("androidManifest:" + string.Join("|", prefixes));
         public string BuiltInPackageVersion(string name) => "2.0.0";
+        public void SchedulePostReloadCleanup(System.Collections.Generic.IEnumerable<string> ids) => Calls.Add("schedule:" + string.Join(",", ids));
     }
 }

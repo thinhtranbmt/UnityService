@@ -34,10 +34,24 @@ namespace UnityService.Editor
             if (Directory.Exists(TgzDir) && !Directory.EnumerateFileSystemEntries(TgzDir).Any()) Directory.Delete(TgzDir);
         }
 
-        public void InstallUnityPackage(string stagedPath, ModuleDescriptor m, string version)
+        public string PrepareUnityPackage(string stagedPath, ModuleDescriptor m)
         {
+            var root = Path.Combine(StagingDir, m.Id, "root");
+            if (Directory.Exists(root)) Directory.Delete(root, true);
             var pkg = UnityPackageExtractor.UnpackZipIfNeeded(stagedPath, Path.Combine(StagingDir, m.Id));
-            UnityPackageExtractor.Extract(pkg, ProjectRoot, m.ImportInclude, m.ImportRemap);
+            var written = UnityPackageExtractor.Extract(pkg, root, m.ImportInclude, m.ImportRemap);
+            if (written.Count == 0) throw new InvalidDataException("no SDK files found in " + Path.GetFileName(stagedPath));
+            return root;
+        }
+
+        public void InstallUnityPackage(string preparedPath, ModuleDescriptor m, string version)
+        {
+            foreach (var src in Directory.GetFiles(preparedPath, "*", SearchOption.AllDirectories))
+            {
+                var dest = Path.Combine(ProjectRoot, src.Substring(preparedPath.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                File.Copy(src, dest, true);
+            }
             var folder = Path.Combine(ProjectRoot, m.ImportFolder);
             Directory.CreateDirectory(folder);
             File.WriteAllText(Path.Combine(folder, InstalledScanner.VersionMarker), version);
@@ -104,6 +118,9 @@ namespace UnityService.Editor
         public string BuiltInPackageVersion(string packageName) =>
             packageName == "com.unity.ugui" && !Application.unityVersion.StartsWith("2022") && !Application.unityVersion.StartsWith("2023")
                 ? "2.0.0" : "1.0.0";
+
+        public void SchedulePostReloadCleanup(IEnumerable<string> moduleIds) =>
+            PostReloadCleanup.Schedule(ProjectRoot, moduleIds);
 
         public void RunEdm4uResolve()
         {

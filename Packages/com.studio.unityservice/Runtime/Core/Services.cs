@@ -18,9 +18,14 @@ namespace UnityService
         static readonly List<Action> _pendingReady = new List<Action>();
 
         public static IAdsService Ads => IsInitialized && _ads != null ? _ads : NullAds.Instance;
-        public static IIapService Iap => IsInitialized && _iap != null ? _iap : NullIap.Instance;
+        static IapFacade _iapFacade = new IapFacade(() => IsInitialized && _iap != null ? _iap : NullIap.Instance);
+        static PushFacade _pushFacade = new PushFacade();
+
+        /// <summary>Subscribe to OnPurchaseGranted any time (even before Initialize); grants are never dropped.</summary>
+        public static IIapService Iap => _iapFacade;
         public static IRemoteConfigService RemoteConfig => IsInitialized && _rc != null ? _rc : NullRemoteConfig.Instance;
-        public static IPushService Push => IsInitialized && _push != null ? _push : NullPush.Instance;
+        /// <summary>Subscribe any time; the last token is replayed and messages wait for a subscriber.</summary>
+        public static IPushService Push => _pushFacade;
 
         public static AnalyticsHub Analytics => _analytics;
 
@@ -44,25 +49,35 @@ namespace UnityService
         /// <summary>Idempotent. onReady fires once every enabled service has finished initializing.</summary>
         public static void Initialize(Action onReady = null)
         {
-            if (IsInitialized) { onReady?.Invoke(); return; }
+            if (IsInitialized)
+            {
+                try { onReady?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
+                return;
+            }
             if (onReady != null) _pendingReady.Add(onReady);
             if (_initStarted) return;
             _initStarted = true;
             if (Settings == null) Settings = UnityServiceSettings.Load();
             MainThread.EnsureRunner();
 
-            _ads = ModuleRegistry.Ads?.Invoke();
-            _iap = ModuleRegistry.Iap?.Invoke();
-            _rc = ModuleRegistry.RemoteConfig?.Invoke();
-            _push = ModuleRegistry.Push?.Invoke();
-            _crash = ModuleRegistry.Crash?.Invoke();
+            _ads = Create(ModuleRegistry.Ads);
+            _iap = Create(ModuleRegistry.Iap);
+            _rc = Create(ModuleRegistry.RemoteConfig);
+            _push = Create(ModuleRegistry.Push);
+            _crash = Create(ModuleRegistry.Crash);
             _sinks = new List<IAnalyticsSink>();
-            foreach (var f in ModuleRegistry.AnalyticsSinks) { var s = f(); if (s != null) _sinks.Add(s); }
+            foreach (var f in ModuleRegistry.AnalyticsSinks) { var s = Create(f); if (s != null) _sinks.Add(s); }
+            if (_iap != null) _iap.OnPurchaseGranted += _iapFacade.Dispatch;
+            if (_push != null)
+            {
+                _push.OnTokenReceived += _pushFacade.DispatchToken;
+                _push.OnMessage += _pushFacade.DispatchMessage;
+            }
 
             bool consentRequired = Settings.IsEnabled("admob") || Settings.IsEnabled("fb");
             if (!consentRequired) { InitServices(); return; }
 
-            var consent = ModuleRegistry.Consent?.Invoke() ?? new DefaultConsentService();
+            var consent = Create(ModuleRegistry.Consent) ?? new DefaultConsentService();
             bool answered = false;
             void OnConsent(ConsentResult c)
             {
@@ -92,6 +107,13 @@ namespace UnityService
             RunAll(steps, Finish);
         }
 
+        static T Create<T>(Func<T> factory) where T : class
+        {
+            if (factory == null) return null;
+            try { return factory(); }
+            catch (Exception e) { Debug.LogException(e); return null; } // a broken module stays off; the rest still start
+        }
+
         static void RunAll(List<Action<Action<bool>>> steps, Action done)
         {
             int remaining = steps.Count;
@@ -117,8 +139,11 @@ namespace UnityService
             _analytics.Attach(_sinks);
             var ready = _pendingReady.ToArray();
             _pendingReady.Clear();
-            foreach (var r in ready) r();
-            OnInitialized?.Invoke();
+            foreach (var r in ready)
+            {
+                try { r(); } catch (Exception e) { Debug.LogException(e); }
+            }
+            try { OnInitialized?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
         }
 
         internal static void ResetForTests()
@@ -126,6 +151,8 @@ namespace UnityService
             _ads = null; _iap = null; _rc = null; _push = null; _crash = null;
             _sinks = new List<IAnalyticsSink>(); _analytics = new AnalyticsHub();
             ResetCloudSaveForTests();
+            _iapFacade = new IapFacade(() => IsInitialized && _iap != null ? _iap : NullIap.Instance);
+            _pushFacade = new PushFacade();
             _initStarted = false; IsInitialized = false; OnInitialized = null;
             _pendingReady.Clear(); Settings = null; Scheduler = UnityScheduler.Instance; Consent = default;
         }

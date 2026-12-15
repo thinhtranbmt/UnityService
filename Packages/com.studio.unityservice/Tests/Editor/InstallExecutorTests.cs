@@ -183,3 +183,47 @@ namespace UnityService.Tests
         }
     }
 }
+
+namespace UnityService.Tests
+{
+    public class InstallExecutorAtomicityTests
+    {
+        FakeDownloader _dl; FakeProjectIO _io;
+        [SetUp] public void SetUp() { _dl = new FakeDownloader(); _io = new FakeProjectIO(); }
+
+        InstallResult Run(string[] sel)
+        {
+            var installed = InstalledScanner.Scan(ManifestDocument.Parse(_io.Manifest), "/nonexistent", _io.Record);
+            var plan = InstallPlanner.Plan(sel, installed, new System.Collections.Generic.Dictionary<string, string>());
+            return new InstallExecutor(_dl, _io, _ => true).Execute(plan, installed);
+        }
+
+        [Test]
+        public void CorruptPackage_FailsBeforeAnyChange()
+        {
+            Run(new[] { "fa" });
+            var before = _io.Manifest;
+            _io.Calls.Clear();
+            _io.FailPrepare = true;
+            var r = Run(new[] { "fb" });   // also removes fa
+            Assert.IsFalse(r.Success);
+            StringAssert.Contains("corrupt zip", r.Error);
+            Assert.AreEqual(before, _io.Manifest);
+            Assert.IsEmpty(_io.Calls);
+        }
+
+        [Test]
+        public void ImportThrows_NoDeletes_ManifestUnchanged_ErrorReported()
+        {
+            Run(new[] { "fa" });
+            var before = _io.Manifest;
+            _io.Calls.Clear();
+            _io.FailImport = true;
+            var r = Run(new[] { "fb" });
+            Assert.IsFalse(r.Success);
+            StringAssert.Contains("disk full", r.Error);
+            Assert.AreEqual(before, _io.Manifest);
+            Assert.IsFalse(_io.Calls.Exists(c => c.StartsWith("delete") || c.StartsWith("deltgz")));
+        }
+    }
+}

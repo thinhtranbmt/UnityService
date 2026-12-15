@@ -96,6 +96,8 @@ namespace UnityService.Tests
         public void Save_NoPending_UploadsWithTimestamp()
         {
             var cs = Make();
+            cs.Load(_ => { });
+            _cloud.CompleteFetch(true, null); // cloud state known (empty)
             _now = 4242;
             cs.Save("S", 3);
             Assert.AreEqual(1, _cloud.Uploads.Count);

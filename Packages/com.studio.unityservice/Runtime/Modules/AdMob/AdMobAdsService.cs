@@ -1,5 +1,6 @@
 using System;
 using GoogleMobileAds.Api;
+using GoogleMobileAds.Ump.Api;
 using UnityEngine;
 
 namespace UnityService.Modules
@@ -36,15 +37,22 @@ namespace UnityService.Modules
         string InterId => Unit(_s.admobInterstitialAndroid, _s.admobInterstitialIos, TestInterAndroid, TestInterIos);
         string BannerId => Unit(_s.admobBannerAndroid, _s.admobBannerIos, TestBannerAndroid, TestBannerIos);
 
+        /// <summary>Ads are initialized and requested only once UMP says ads may be requested (Google policy).</summary>
         public void Initialize(Action<bool> onDone)
         {
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
+            onDone(true); // the service is usable at once; ads simply stay "not ready" until consent allows them
+            StartWhenAllowed();
+        }
+
+        void StartWhenAllowed()
+        {
+            if (!ConsentInformation.CanRequestAds()) { _scheduler.After(5f, StartWhenAllowed); return; }
             MobileAds.Initialize(_ =>
             {
                 _initialized = true;
                 LoadRewarded();
                 LoadInterstitial();
-                onDone(true);
             });
         }
 

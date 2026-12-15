@@ -227,7 +227,7 @@ namespace UnityService.Editor
                 "SDK cài ngoài tool",
                 $"{ModuleCatalog.Get(a.ModuleId).DisplayName} đã có trong project trước khi dùng Unity Service.\nGỡ nó khỏi project?",
                 "Gỡ", "Giữ lại"));
-            if (!result.Success) EditorUtility.DisplayDialog("Unity Service", "Apply thất bại, project không bị thay đổi.\n\n" + result.Error, "OK");
+            if (!result.Success) EditorUtility.DisplayDialog("Unity Service", "Apply thất bại.\n\n" + result.Error, "OK");
             Rescan(resetSelection: true);
         }
 

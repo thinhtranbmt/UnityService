@@ -59,48 +59,72 @@ namespace UnityService.Editor
                 return result;
             }
 
-            // 2. Manifest + files.
-            var manifest = ManifestDocument.Parse(_io.ReadManifest());
-            foreach (var a in removals)
-            {
-                var m = ModuleCatalog.Get(a.ModuleId);
-                RemoveFiles(m, manifest);
-                if (m.IsUpm) manifest.RemoveDependency(m.PackageName);
-                foreach (var folder in m.GeneratedFolders) _io.DeleteFolder(folder);
-                result.Applied.Add(a.ToString());
-            }
+            // 1b. Unpack + validate SDK packages in staging (still nothing touched in the project).
             foreach (var a in adds)
             {
                 var m = ModuleCatalog.Get(a.ModuleId);
-                if (a.Kind == InstallActionKind.Update) RemoveFiles(m, manifest);
-                foreach (var pkg in m.RequiredPackages)
-                    if (manifest.GetDependency(pkg) == null) manifest.SetDependency(pkg, _io.BuiltInPackageVersion(pkg));
-                switch (m.Source)
-                {
-                    case SourceType.UnityRegistry:
-                        manifest.SetDependency(m.PackageName, a.Version);
-                        break;
-                    case SourceType.OpenUpm:
-                        manifest.EnsureScopedRegistry(ModuleCatalog.OpenUpmRegistryName, ModuleCatalog.OpenUpmUrl, m.PackageName);
-                        manifest.SetDependency(m.PackageName, a.Version);
-                        break;
-                    case SourceType.Tgz:
-                        var file = TgzFileName(m, a.Version);
-                        _io.PutTgz(staged[m.Id], file);
-                        manifest.SetDependency(m.PackageName, $"file:{TgzFolder}/{file}");
-                        break;
-                    case SourceType.UnityPackage:
-                        _io.InstallUnityPackage(staged[m.Id], m, a.Version);
-                        break;
-                }
-                result.Applied.Add(a.ToString());
+                if (m.Source != SourceType.UnityPackage) continue;
+                try { staged[m.Id] = _io.PrepareUnityPackage(staged[m.Id], m); }
+                catch (Exception e) { result.Error = $"Gói {m.DisplayName} {a.Version} bị lỗi: {e.Message}"; return result; }
             }
-            manifest.PruneScopedRegistry(ModuleCatalog.OpenUpmUrl,
-                ModuleCatalog.All.Where(m => m.Source == SourceType.OpenUpm).Select(m => m.PackageName));
-            _io.WriteManifest(manifest.ToJson());
-            if (removals.Count > 0 || adds.Any(a => a.Kind == InstallActionKind.Update)) _io.CleanAndroidResolverOutput();
-            var manifestPrefixes = removals.SelectMany(a => ModuleCatalog.Get(a.ModuleId).AndroidManifestPrefixes).ToList();
-            if (manifestPrefixes.Count > 0) _io.CleanAndroidManifest(manifestPrefixes);
+
+            // 2. Project changes. New files first, then the manifest, deletions last — so a failure midway
+            //    never leaves manifest.json pointing at files that were already deleted.
+            var manifest = ManifestDocument.Parse(_io.ReadManifest());
+            var deletions = new List<Action>();
+            try
+            {
+                foreach (var a in removals)
+                {
+                    var m = ModuleCatalog.Get(a.ModuleId);
+                    deletions.Add(RemoveFiles(m, manifest));
+                    if (m.IsUpm) manifest.RemoveDependency(m.PackageName);
+                    foreach (var folder in m.GeneratedFolders) { var f = folder; deletions.Add(() => _io.DeleteFolder(f)); }
+                    result.Applied.Add(a.ToString());
+                }
+                foreach (var a in adds)
+                {
+                    var m = ModuleCatalog.Get(a.ModuleId);
+                    if (a.Kind == InstallActionKind.Update && m.Source == SourceType.Tgz) deletions.Add(RemoveFiles(m, manifest));
+                    if (a.Kind == InstallActionKind.Update && m.Source == SourceType.UnityPackage) _io.DeleteFolder(m.ImportFolder);
+                    foreach (var pkg in m.RequiredPackages)
+                        if (manifest.GetDependency(pkg) == null) manifest.SetDependency(pkg, _io.BuiltInPackageVersion(pkg));
+                    switch (m.Source)
+                    {
+                        case SourceType.UnityRegistry:
+                            manifest.SetDependency(m.PackageName, a.Version);
+                            break;
+                        case SourceType.OpenUpm:
+                            manifest.EnsureScopedRegistry(ModuleCatalog.OpenUpmRegistryName, ModuleCatalog.OpenUpmUrl, m.PackageName);
+                            manifest.SetDependency(m.PackageName, a.Version);
+                            break;
+                        case SourceType.Tgz:
+                            var file = TgzFileName(m, a.Version);
+                            _io.PutTgz(staged[m.Id], file);
+                            manifest.SetDependency(m.PackageName, $"file:{TgzFolder}/{file}");
+                            break;
+                        case SourceType.UnityPackage:
+                            _io.InstallUnityPackage(staged[m.Id], m, a.Version);
+                            break;
+                    }
+                    result.Applied.Add(a.ToString());
+                }
+                manifest.PruneScopedRegistry(ModuleCatalog.OpenUpmUrl,
+                    ModuleCatalog.All.Where(m => m.Source == SourceType.OpenUpm).Select(m => m.PackageName));
+                _io.WriteManifest(manifest.ToJson());
+                foreach (var d in deletions) d();
+
+                if (removals.Count > 0 || adds.Any(a => a.Kind == InstallActionKind.Update)) _io.CleanAndroidResolverOutput();
+                var manifestPrefixes = removals.SelectMany(a => ModuleCatalog.Get(a.ModuleId).AndroidManifestPrefixes).ToList();
+                if (manifestPrefixes.Count > 0) _io.CleanAndroidManifest(manifestPrefixes);
+                if (removals.Count > 0) _io.SchedulePostReloadCleanup(removals.Select(a => a.ModuleId));
+            }
+            catch (Exception e)
+            {
+                result.Error = "Apply dừng giữa chừng: " + e.Message +
+                               "\nManifest chỉ được ghi khi mọi file mới đã vào chỗ; hãy sửa lỗi rồi bấm Apply lại.";
+                return result;
+            }
 
             // 3. Final installed set → defines + record.
             var final = new HashSet<string>(installedBefore.Keys);
@@ -134,18 +158,17 @@ namespace UnityService.Editor
             return DefineWriter.Platforms.Any(p => DefineWriter.Compute(_io.ReadDefines(p), enabled) != _io.ReadDefines(p));
         }
 
-        void RemoveFiles(ModuleDescriptor m, ManifestDocument manifest)
+        /// <summary>Captures what to delete for a module now (while the manifest still names its tgz) and deletes it later.</summary>
+        Action RemoveFiles(ModuleDescriptor m, ManifestDocument manifest)
         {
             if (m.Source == SourceType.Tgz)
             {
                 var value = manifest.GetDependency(m.PackageName);
-                if (value != null && value.StartsWith("file:" + TgzFolder + "/"))
-                    _io.DeleteTgz(value.Substring(("file:" + TgzFolder + "/").Length));
+                var prefix = "file:" + TgzFolder + "/";
+                if (value != null && value.StartsWith(prefix)) { var file = value.Substring(prefix.Length); return () => _io.DeleteTgz(file); }
             }
-            else if (m.Source == SourceType.UnityPackage)
-            {
-                _io.DeleteFolder(m.ImportFolder);
-            }
+            else if (m.Source == SourceType.UnityPackage) return () => _io.DeleteFolder(m.ImportFolder);
+            return () => { };
         }
     }
 }

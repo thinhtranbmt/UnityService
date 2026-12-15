@@ -3,12 +3,15 @@ using System.Collections.Generic;
 
 namespace UnityService.Tests
 {
-    public class FakeCloud : ICloudProvider
+    public class FakeCloud : ICloudProvider, ICloudChangeSource
     {
         public Action<bool, CloudSaveData> PendingFetch;
         public readonly List<CloudSaveData> Uploads = new List<CloudSaveData>();
+        public bool RejectUploads;
+        public event Action OnCloudChanged;
+        public void RaiseChanged() => OnCloudChanged?.Invoke();
         public void Fetch(Action<bool, CloudSaveData> onDone) => PendingFetch = onDone;
-        public void Upload(CloudSaveData data, Action<bool> onDone) { Uploads.Add(data); onDone(true); }
+        public void Upload(CloudSaveData data, Action<bool> onDone) { if (RejectUploads) { onDone(false); return; } Uploads.Add(data); onDone(true); }
         public void CompleteFetch(bool ok, CloudSaveData d) { var f = PendingFetch; PendingFetch = null; f(ok, d); }
     }
 

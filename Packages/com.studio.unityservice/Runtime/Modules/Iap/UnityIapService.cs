@@ -98,7 +98,10 @@ namespace UnityService.Modules
                 }
                 CompleteBuy(id, valid);
             }
-            _store.ConfirmPurchase(order);
+            // Grants are persisted by Services before this point. A receipt that fails validation is NOT confirmed:
+            // the order stays pending (Google refunds unacknowledged purchases), so a misconfigured validator never
+            // consumes a real payment without granting it.
+            if (valid) _store.ConfirmPurchase(order);
         }
 
         void OnConfirmed(Order order)
