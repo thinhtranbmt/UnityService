@@ -1,7 +1,93 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
 namespace UnityService
 {
-    /// <summary>Single entry point for every service. See Contracts.cs.</summary>
+    /// <summary>Single entry point for every service. Modules that are off (or not ready yet) are no-ops that still call back.</summary>
     public static partial class Services
     {
+        static IAdsService _ads;
+        static IIapService _iap;
+        static IRemoteConfigService _rc;
+        static IPushService _push;
+        static ICrashService _crash;
+        static bool _initStarted;
+        static readonly List<Action> _pendingReady = new List<Action>();
+
+        public static IAdsService Ads => IsInitialized && _ads != null ? _ads : NullAds.Instance;
+        public static IIapService Iap => IsInitialized && _iap != null ? _iap : NullIap.Instance;
+        public static IRemoteConfigService RemoteConfig => IsInitialized && _rc != null ? _rc : NullRemoteConfig.Instance;
+        public static IPushService Push => IsInitialized && _push != null ? _push : NullPush.Instance;
+
+        public static bool IsInitialized { get; private set; }
+        public static event Action OnInitialized;
+
+        internal static UnityServiceSettings Settings { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void AutoInitialize()
+        {
+            if (UnityServiceSettings.Load().autoInitialize) Initialize();
+        }
+
+        /// <summary>Idempotent. onReady fires once every enabled service has finished initializing.</summary>
+        public static void Initialize(Action onReady = null)
+        {
+            if (IsInitialized) { onReady?.Invoke(); return; }
+            if (onReady != null) _pendingReady.Add(onReady);
+            if (_initStarted) return;
+            _initStarted = true;
+            if (Settings == null) Settings = UnityServiceSettings.Load();
+            MainThread.EnsureRunner();
+
+            _ads = ModuleRegistry.Ads?.Invoke();
+            _iap = ModuleRegistry.Iap?.Invoke();
+            _rc = ModuleRegistry.RemoteConfig?.Invoke();
+            _push = ModuleRegistry.Push?.Invoke();
+            _crash = ModuleRegistry.Crash?.Invoke();
+
+            var steps = new List<Action<Action<bool>>>();
+            if (_crash != null) steps.Add(_crash.Initialize);
+            if (_rc != null) steps.Add(_rc.Initialize);
+            if (_push != null) steps.Add(_push.Initialize);
+            if (_iap != null) steps.Add(cb => _iap.Initialize(Settings.iapProducts, cb));
+            if (_ads != null) steps.Add(_ads.Initialize);
+            RunAll(steps, Finish);
+        }
+
+        static void RunAll(List<Action<Action<bool>>> steps, Action done)
+        {
+            int remaining = steps.Count;
+            if (remaining == 0) { done(); return; }
+            foreach (var step in steps)
+            {
+                bool called = false;
+                void Callback(bool ok)
+                {
+                    if (called) return;
+                    called = true;
+                    if (--remaining == 0) done();
+                }
+                try { step(Callback); }
+                catch (Exception e) { Debug.LogException(e); Callback(false); }
+            }
+        }
+
+        static void Finish()
+        {
+            IsInitialized = true;
+            var ready = _pendingReady.ToArray();
+            _pendingReady.Clear();
+            foreach (var r in ready) r();
+            OnInitialized?.Invoke();
+        }
+
+        internal static void ResetForTests()
+        {
+            _ads = null; _iap = null; _rc = null; _push = null; _crash = null;
+            _initStarted = false; IsInitialized = false; OnInitialized = null;
+            _pendingReady.Clear(); Settings = null;
+        }
     }
 }
