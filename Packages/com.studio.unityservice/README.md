@@ -51,7 +51,7 @@ Bộ service dùng chung cho game mobile offline: cloud save, IAP, quảng cáo,
 https://github.com/thinhtranbmt/UnityService.git?path=Packages/com.studio.unityservice
 ```
 
-Repo đang để private, nên máy cài package cần có quyền đọc repo, ví dụ đã đăng nhập git với tài khoản có quyền.
+Repo public: máy nào cũng cài được, không cần đăng nhập GitHub.
 
 > **Hãy commit vào repo game những file sau:** `Packages/manifest.json`, `Packages/UnityServiceTgz/` (file SDK Firebase đã tải), `Assets/FacebookSDK/`, `Assets/UnityService/`, `ProjectSettings/UnityServiceInstall.json`.
 
