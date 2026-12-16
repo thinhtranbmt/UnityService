@@ -12,6 +12,8 @@ Bộ service tích hợp sẵn cho game mobile offline. Mỗi SDK có công tắ
 | Quyền riêng tư | App Tracking Transparency (ATT) | iOS |
 | Khác | Firebase Crashlytics, Remote Config, Push (FCM) | Android, iOS |
 
+📖 Tài liệu đầy đủ (HTML, mở trực tiếp bằng trình duyệt): [`Documentation~/index.html`](Documentation~/index.html)
+
 Yêu cầu: Unity 2022.3 LTS trở lên, đã cài Android Build Support và/hoặc iOS Build Support.
 
 ## 1. Cài vào game
@@ -19,7 +21,7 @@ Yêu cầu: Unity 2022.3 LTS trở lên, đã cài Android Build Support và/ho�
 `Window > Package Manager > + > Add package from git URL…`
 
 ```
-<git-url-của-repo>.git?path=Packages/com.studio.unityservice
+https://github.com/thinhtranbmt/UnityService.git?path=Packages/com.studio.unityservice
 ```
 
 ## 2. Chọn service
