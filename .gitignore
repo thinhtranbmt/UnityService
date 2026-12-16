@@ -44,3 +44,6 @@
 
 # Images from other tools, not part of the package
 /GeneratedImages/
+
+# Unity package docs folder (the "~" hides it from Unity, not from git)
+!/Packages/com.studio.unityservice/Documentation~/

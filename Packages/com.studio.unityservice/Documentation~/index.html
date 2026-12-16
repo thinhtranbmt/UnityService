@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity Service — Tài liệu</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1d1f23; --muted: #5d636e; --line: #e3e6ea; --panel: #f6f7f9;
+    --accent: #2563eb; --code-bg: #f3f4f6; --warn-bg: #fff7e6; --warn-line: #f0b44c;
+    --ok: #16794a; --bad: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171b; --fg: #e6e8eb; --muted: #9aa1ab; --line: #2b2f36; --panel: #1c1f24;
+      --accent: #7aa7ff; --code-bg: #1f2329; --warn-bg: #2a2416; --warn-line: #a7792a;
+      --ok: #4fc58a; --bad: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 20px; border-right: 1px solid var(--line); }
+  nav .brand { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+  nav .ver { color: var(--muted); font-size: 12px; margin-bottom: 20px; }
+  nav a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; font-size: 14px; }
+  nav a:hover { color: var(--accent); }
+  nav a.sub { padding-left: 14px; font-size: 13px; }
+  main { padding: 32px 48px 80px; min-width: 0; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  p, li { max-width: 78ch; }
+  .lead { color: var(--muted); font-size: 16px; margin-bottom: 24px; }
+  a { color: var(--accent); }
+  code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg);
+         padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; border: 1px solid var(--line); }
+  pre code { background: none; padding: 0; }
+  .c { color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { background: var(--panel); font-weight: 600; }
+  .note { background: var(--warn-bg); border-left: 3px solid var(--warn-line); padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .ok { color: var(--ok); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
+  .window { font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "☐  "; color: var(--muted); }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 24px 18px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">Unity Service</div>
+  <div class="ver">com.studio.unityservice · Unity 2022.3+</div>
+  <a href="#tong-quan">Tổng quan</a>
+  <a href="#module">Module &amp; chi phí</a>
+  <a href="#cai-dat">Cài vào game</a>
+  <a href="#editor">Cửa sổ Editor</a>
+  <a href="#api">Dùng trong code</a>
+  <a class="sub" href="#api-ads">Quảng cáo</a>
+  <a class="sub" href="#api-iap">IAP</a>
+  <a class="sub" href="#api-analytics">Analytics</a>
+  <a class="sub" href="#api-rc">Remote Config &amp; Push</a>
+  <a class="sub" href="#api-att">ATT</a>
+  <a href="#cloud-save">Cloud save</a>
+  <a href="#quyen-rieng-tu">GDPR &amp; ATT</a>
+  <a href="#thiet-lap">Thiết lập từng module</a>
+  <a href="#yeu-cau">Yêu cầu &amp; lỗi thường gặp</a>
+  <a href="#test">Test</a>
+  <a href="#checklist">Checklist máy thật</a>
+  <a href="#phat-trien">Phát triển package</a>
+</nav>
+
+<main>
+<h1>Unity Service</h1>
+<p class="lead">Bộ service dùng chung cho game mobile offline: cloud save, IAP, quảng cáo, analytics, Firebase và quyền riêng tư. Mỗi SDK có công tắc riêng trong Editor.</p>
+
+<h2 id="tong-quan">Tổng quan</h2>
+<ul>
+  <li><strong>Bật thì cài, tắt thì gỡ hẳn.</strong> Tick một module rồi bấm Apply thì SDK được tải về và cài vào project. Bỏ tick thì SDK bị gỡ khỏi project, kể cả file gradle, AndroidManifest và các file do SDK tự sinh ra. Nhờ vậy bản build nhẹ và không lẫn thư viện thừa.</li>
+  <li><strong>Một API chung</strong> qua class <code>Services</code>. Module đang tắt thì lời gọi không làm gì, không báo lỗi, và callback vẫn được gọi. Vì vậy game không phải sửa code khi bật hoặc tắt module.</li>
+  <li><strong>Kiểm tra phiên bản</strong> từ Unity Registry, OpenUPM và GitHub. Module có bản mới thì có nút Update riêng.</li>
+  <li>Chỉ build cho <strong>Android và iOS</strong>.</li>
+</ul>
+
+<h2 id="module">Module &amp; chi phí</h2>
+<table>
+  <tr><th>Nhóm</th><th>Module</th><th>Nền tảng</th><th>Chi phí</th></tr>
+  <tr><td>Cloud Save</td><td>Google Play Games Saved Games</td><td>Android</td><td>Miễn phí (tài khoản Play Console 25 USD, trả một lần)</td></tr>
+  <tr><td>Cloud Save</td><td>iCloud Key-Value Store (plugin nội bộ)</td><td>iOS</td><td>Miễn phí (tài khoản Apple Developer 99 USD/năm)</td></tr>
+  <tr><td>IAP</td><td>Unity IAP v5</td><td>Android, iOS</td><td>SDK miễn phí. Store thu phí 15–30% trên mỗi giao dịch</td></tr>
+  <tr><td>Ads</td><td>Google AdMob + form GDPR (UMP)</td><td>Android, iOS</td><td>Miễn phí. Google giữ một phần doanh thu quảng cáo</td></tr>
+  <tr><td>Analytics</td><td>Firebase Analytics</td><td>Android, iOS</td><td>Miễn phí</td></tr>
+  <tr><td>Analytics</td><td>Facebook SDK (App Events)</td><td>Android, iOS</td><td>Miễn phí</td></tr>
+  <tr><td>Analytics</td><td>GameAnalytics</td><td>Android, iOS</td><td>Gói cơ bản miễn phí</td></tr>
+  <tr><td>Quyền riêng tư</td><td>App Tracking Transparency (ATT)</td><td>iOS</td><td>Miễn phí (có sẵn trong iOS)</td></tr>
+  <tr><td>Khác</td><td>Firebase Crashlytics</td><td>Android, iOS</td><td>Miễn phí</td></tr>
+  <tr><td>Khác</td><td>Firebase Remote Config</td><td>Android, iOS</td><td>Miễn phí</td></tr>
+  <tr><td>Khác</td><td>Push Notification (FCM)</td><td>Android, iOS</td><td>Miễn phí (iOS cần APNs key từ Apple Developer)</td></tr>
+</table>
+<p class="c">Chi phí là thông tin tham khảo, lấy tại thời điểm viết (12/2026). Hãy kiểm tra lại trên trang của từng nhà cung cấp trước khi phát hành.</p>
+
+<h2 id="cai-dat">Cài vào game</h2>
+<p><code>Window &gt; Package Manager &gt; + &gt; Add package from git URL…</code></p>
+<pre><code>https://github.com/thinhtranbmt/UnityService.git?path=Packages/com.studio.unityservice</code></pre>
+<p>Repo đang để private, nên máy cài package cần có quyền đọc repo, ví dụ đã đăng nhập git với tài khoản có quyền.</p>
+<div class="note"><strong>Hãy commit vào repo game những file sau:</strong> <code>Packages/manifest.json</code>, <code>Packages/UnityServiceTgz/</code> (file SDK Firebase đã tải), <code>Assets/FacebookSDK/</code>, <code>Assets/UnityService/</code>, <code>ProjectSettings/UnityServiceInstall.json</code>.</div>
+
+<h2 id="editor">Cửa sổ Editor</h2>
+<p>Mở bằng menu <code>Tools &gt; Unity Service</code>.</p>
+<pre class="window">┌ Unity Service ──────────────────────────────────────────────┐
+│ Bật/tắt service — Apply để cài hoặc gỡ SDK  [Check versions] │
+│                                                              │
+│ CLOUD SAVE                                                   │
+│ [x] Google Play Games Saved Games   v2.3.0    ✓ mới nhất     │
+│ [x] iCloud (plugin nội bộ)          built-in  plugin nội bộ  │
+│ IAP                                                          │
+│ [x] Unity IAP                       v5.6.2    ⚠ có v5.x [Update]
+│     ▸ Sản phẩm IAP (ID / loại)                               │
+│ ADS                                                          │
+│ [ ] Google AdMob                    chưa cài                 │
+│ ANALYTICS · QUYỀN RIÊNG TƯ · KHÁC                            │
+│ ...                                                          │
+│ CHUNG: tự khởi tạo · cloud load timeout · hỏi khi xung đột   │
+│ 3 thay đổi chờ Apply                             [ Apply ]   │
+└──────────────────────────────────────────────────────────────┘</pre>
+<ul>
+  <li><strong>Apply</strong> mở hộp thoại liệt kê những gì sẽ được cài, gỡ hoặc cập nhật. Apply chạy kiểu "tất cả hoặc không gì cả": mọi file được tải và kiểm tra trước. Nếu một file tải lỗi thì project được giữ nguyên.</li>
+  <li>Module đã tick có phần <strong>cấu hình</strong> ngay bên dưới, để điền ID AdMob, Facebook, GameAnalytics, danh sách sản phẩm IAP và lời xin quyền ATT. Các ID này được chép sang file cấu hình riêng của từng SDK, cả lúc Apply lẫn trước mỗi lần build.</li>
+  <li>SDK đã có trong project từ trước khi dùng tool được ghi là <span class="pill">cài ngoài tool</span>. Tool sẽ hỏi trước khi gỡ những SDK này.</li>
+  <li>Firebase luôn được cập nhật đồng loạt: mọi gói Firebase dùng cùng một phiên bản.</li>
+</ul>
+<div class="note">Module chỉ được compile cho Android và iOS. Khi Play trong Editor với build target là PC/Mac, mọi service chạy ở chế độ tắt. Hãy chuyển build target sang Android hoặc iOS để test.</div>
+
+<h2 id="api">Dùng trong code</h2>
+<pre><code>using UnityService;
+
+<span class="c">// Tự khởi tạo khi mở game. Tắt "Tự khởi tạo" trong cửa sổ nếu muốn tự gọi:</span>
+Services.Initialize(() =&gt; Debug.Log("ready"));
+Services.OnInitialized += () =&gt; { };</code></pre>
+<p>Thứ tự khởi tạo: hỏi quyền trước (form GDPR, rồi ATT), sau đó mới khởi tạo Crashlytics, analytics, Remote Config, Push, IAP và Ads. Mỗi service có tối đa 10 giây; service nào lỗi thì chỉ service đó tắt, các service khác vẫn chạy.</p>
+
+<h3 id="api-ads">Quảng cáo</h3>
+<pre><code>Services.Ads.ShowRewarded(earned =&gt; { if (earned) GiveReward(); });
+Services.Ads.ShowInterstitial(() =&gt; ContinueGame());
+Services.Ads.ShowBanner();  Services.Ads.HideBanner();
+bool ready = Services.Ads.IsRewardedReady;</code></pre>
+<p>Ad unit để trống thì Editor và development build dùng ID test của Google. Quảng cáo chỉ được tải sau khi form GDPR cho phép.</p>
+
+<h3 id="api-iap">IAP</h3>
+<pre><code><span class="c">// Luôn cấp vật phẩm trong OnPurchaseGranted. Event này cũng chạy cho giao dịch
+// hoàn tất muộn (app bị tắt giữa chừng) và giao dịch restore. Đăng ký lúc nào cũng được.</span>
+Services.Iap.OnPurchaseGranted += productId =&gt; Grant(productId);
+Services.Iap.Buy("remove_ads", ok =&gt; { });
+Services.Iap.RestorePurchases(ok =&gt; { });   <span class="c">// nút Restore bắt buộc trên iOS</span>
+bool noAds = Services.Iap.IsOwned("remove_ads");</code></pre>
+<p>Giao dịch chưa kịp cấp vật phẩm sẽ được lưu lại và cấp khi game đăng ký event. Receipt không hợp lệ thì giao dịch được để ở trạng thái chờ, không bị xác nhận.</p>
+
+<h3 id="api-analytics">Analytics</h3>
+<pre><code>Services.Analytics.LogEvent("level_complete", new Dictionary&lt;string, object&gt; { { "level", 5 } });</code></pre>
+<p>Event được gửi tới mọi SDK analytics đang bật. Event gửi trước khi khởi tạo xong được giữ lại (tối đa 100) rồi gửi sau. Tên event được tự sửa theo luật của Firebase: thêm tiền tố <code>e_</code> nếu trùng tên dành riêng, tối đa 25 tham số, chuỗi tối đa 100 ký tự.</p>
+
+<h3 id="api-rc">Remote Config &amp; Push</h3>
+<pre><code>int lives = (int)Services.RemoteConfig.GetInt("start_lives", 3);   <span class="c">// trả mặc định nếu key chưa publish</span>
+Services.Push.OnTokenReceived += token =&gt; { };                       <span class="c">// token gần nhất được phát lại khi đăng ký</span>
+Services.Push.OnMessage += msg =&gt; { };</code></pre>
+
+<h3 id="api-att">ATT</h3>
+<pre><code>Services.Tracking.Request(status =&gt; { });   <span class="c">// Authorized / Denied / Restricted / NotSupported (Android)</span>
+bool canTrack = Services.Tracking.IsAllowed;</code></pre>
+
+<h2 id="cloud-save">Cloud save</h2>
+<pre><code>Services.CloudSave.Load(json =&gt; ApplySave(json));                  <span class="c">// gọi được ngay từ Awake</span>
+Services.CloudSave.Save(JsonUtility.ToJson(state), state.level);   <span class="c">// tham số 2 = tiến trình (càng lớn càng xa)</span>
+Services.CloudSave.OnNewerCloudSave += json =&gt; { ApplySave(json); Services.CloudSave.AcceptNewerCloudSave(); };</code></pre>
+<table>
+  <tr><th>Tình huống</th><th>Cách xử lý</th></tr>
+  <tr><td>Mọi lần Save</td><td>Ghi trên máy trước, an toàn khi app bị tắt giữa chừng (file <code>.tmp</code> → <code>.bak</code> → file chính), rồi mới đẩy lên cloud.</td></tr>
+  <tr><td>Load chậm hoặc offline</td><td>Chờ cloud tối đa <em>Cloud load timeout</em> (mặc định 5 giây), hết thời gian thì trả bản trên máy.</td></tr>
+  <tr><td>Bản trên máy và cloud khác nhau</td><td>Giữ bản có <code>progress</code> lớn hơn. Nếu bằng nhau thì giữ bản mới hơn. Có thể bật chế độ hỏi người chơi và gán <code>ConflictResolver</code>.</td></tr>
+  <tr><td>Bản cloud về muộn và xa hơn</td><td>Game nhận <code>OnNewerCloudSave</code>. Trong lúc chưa xử lý, Save chỉ ghi trên máy, không đẩy lên cloud.</td></tr>
+  <tr><td>Máy mới cài, chưa tải được cloud</td><td>Không đẩy lên cloud, để không ghi đè bản save thật của người chơi.</td></tr>
+</table>
+<p>Android dùng Google Play Games Saved Games, iOS dùng iCloud. <strong>Không</strong> hỗ trợ chuyển save giữa Android và iOS.</p>
+
+<h2 id="quyen-rieng-tu">GDPR &amp; ATT</h2>
+<ul>
+  <li><strong>GDPR:</strong> form của Google (UMP) đi kèm module AdMob. Để thử như người chơi ở EU hoặc ngoài EU, chọn "Giả lập vùng GDPR" trong phần cấu hình AdMob. Tuỳ chọn này chỉ có tác dụng trong development build, và máy thật cần thêm test device ID.</li>
+  <li><strong>ATT</strong> là module riêng. Mặc định popup hiện lúc khởi tạo, trước khi quảng cáo và analytics chạy. Tắt "Hỏi ngay khi khởi tạo" nếu muốn tự hỏi đúng lúc bằng <code>Services.Tracking.Request</code>. Nếu không bật ATT thì trên iOS mọi SDK chạy chế độ không cá nhân hoá.</li>
+  <li>Game không có AdMob mà vẫn cần hỏi GDPR (ví dụ chỉ có Facebook): tự làm popup, cài <code>IConsentService</code> rồi gọi <code>Services.SetConsentProvider(...)</code> trong <code>Awake</code> của scene đầu tiên.</li>
+  <li>Người chơi không trả lời trong 30 giây thì game chạy tiếp với chế độ không cá nhân hoá.</li>
+</ul>
+
+<h2 id="thiet-lap">Thiết lập từng module</h2>
+<table>
+  <tr><th>Module</th><th>Cần làm</th></tr>
+  <tr><td>Firebase</td><td>Tải <code>google-services.json</code> và <code>GoogleService-Info.plist</code> từ Firebase Console, đặt trong <code>Assets/</code>. Build sẽ <strong>dừng</strong> nếu thiếu file hoặc API key sai định dạng, vì Firebase làm app crash ngay khi mở trong trường hợp đó.</td></tr>
+  <tr><td>AdMob</td><td>Điền App ID cho Android, iOS và các ad unit.</td></tr>
+  <tr><td>Facebook</td><td>Điền App ID và Client Token. <strong>iOS cần Xcode có Swift 6.4 trở lên.</strong></td></tr>
+  <tr><td>GameAnalytics</td><td>Điền Game Key và Secret Key cho cả Android và iOS. Thiếu key của nền tảng nào thì GA tắt trên nền tảng đó.</td></tr>
+  <tr><td>IAP</td><td>Khai báo sản phẩm (ID và loại) trong cửa sổ. Muốn xác thực receipt thì chạy <code>Services &gt; In-App Purchasing &gt; Receipt Validation Obfuscator</code> rồi bật "Xác thực receipt".</td></tr>
+  <tr><td>GPGS</td><td>Vào <code>Window &gt; Google Play Games &gt; Setup &gt; Android setup</code>, dán Resources XML từ Play Console, rồi bật Saved Games cho game.</td></tr>
+  <tr><td>iCloud</td><td>Bật iCloud cho App ID trên Apple Developer. Build iOS tự thêm quyền iCloud Key-Value Storage.</td></tr>
+  <tr><td>ATT</td><td>Sửa lời xin quyền trong cửa sổ. Build iOS tự thêm <code>NSUserTrackingUsageDescription</code> và framework AppTrackingTransparency.</td></tr>
+</table>
+
+<h2 id="yeu-cau">Yêu cầu &amp; lỗi thường gặp</h2>
+<table>
+  <tr><th>Hiện tượng</th><th>Nguyên nhân / cách xử lý</th></tr>
+  <tr><td>Xcode báo <code>expected type</code> trong <code>FBAEMKit</code></td><td>SDK Facebook iOS 19 cần Swift 6.4 (Xcode 26.4 trở lên). Hãy cập nhật Xcode trên máy build iOS. Khi export iOS, tool cũng in cảnh báo này.</td></tr>
+  <tr><td>Build dừng với lỗi "API key sai định dạng"</td><td>File cấu hình Firebase không đúng. Hãy tải lại từ Firebase Console.</td></tr>
+  <tr><td>Play trong Editor mà mọi service đều "tắt"</td><td>Build target đang là PC/Mac. Chuyển sang Android hoặc iOS.</td></tr>
+  <tr><td>Build log có "CONTRIBUTING.md has no meta file"</td><td>Lỗi đóng gói của GameAnalytics. Không ảnh hưởng gì, có thể bỏ qua.</td></tr>
+  <tr><td>Quảng cáo không tải</td><td>Người chơi chưa trả lời form GDPR. Quảng cáo chỉ được tải sau khi form cho phép.</td></tr>
+</table>
+
+<h2 id="test">Test</h2>
+<table>
+  <tr><th>Loại</th><th>Lệnh</th><th>Kiểm tra gì</th></tr>
+  <tr><td>Unit test</td><td><code>tools/test.sh EditMode</code></td><td>Logic: cloud save, khởi tạo, cài/gỡ, dọn file (171 test)</td></tr>
+  <tr><td>Play Mode</td><td><code>tools/test.sh PlayMode</code></td><td>Frame, timer, thread, file thật</td></tr>
+  <tr><td>iOS Simulator</td><td><code>tools/sim-selftest.sh</code></td><td>Build app mẫu, compile Xcode, chạy trên Simulator, đọc kết quả <code>[SelfTest]</code></td></tr>
+</table>
+<p>Kết quả Simulator gần nhất (iPhone 17, iOS 26.3, 10 module, không có Facebook): <span class="ok">11/11 PASS</span>. Gồm khởi tạo, AdMob tải được rewarded, Firebase, GameAnalytics, Remote Config, cloud save, IAP, ATT và chuyển việc về main thread.</p>
+
+<h2 id="checklist">Checklist máy thật</h2>
+<ul class="check">
+  <li>Rewarded hiện quảng cáo test và trả <code>true</code> khi xem xong.</li>
+  <li>Mua sản phẩm test thì vật phẩm được cấp qua <code>OnPurchaseGranted</code>.</li>
+  <li>Save, xoá app, cài lại, Load ra được tiến trình cũ (Android qua GPGS, iOS qua iCloud).</li>
+  <li>Form GDPR hiện ở lần mở đầu khi ở EU (dùng test device của UMP).</li>
+  <li>Popup ATT hiện ở lần mở đầu. Chọn "Ask App Not to Track" thì <code>Services.Tracking.IsAllowed</code> là <code>false</code>.</li>
+  <li>Push token về được trên máy thật có ký app.</li>
+  <li>Event hiện trong DebugView của Firebase, Events Manager của Facebook và dashboard của GameAnalytics.</li>
+</ul>
+
+<h2 id="phat-trien">Phát triển package</h2>
+<p>Project chứa package này cũng là project test.</p>
+<pre><code>tools/apply.sh "iap,admob"        <span class="c"># cài các module (để trống = gỡ hết)</span>
+tools/compile.sh Android          <span class="c"># compile cho Android (hoặc iOS)</span>
+tools/build.sh android            <span class="c"># android | ios | ios-sim</span>
+TARGET=iOS tools/test.sh PlayMode <span class="c"># Play Mode với module bật</span></code></pre>
+<p>Thêm module mới: xem <code>Runtime/Modules/_Template.md</code>. Mỗi module <strong>bắt buộc</strong> có <code>[assembly: AlwaysLinkAssembly]</code> và <code>[Preserve]</code> trên hàm đăng ký. Thiếu thì IL2CPP xoá module khỏi bản build trên máy, và test <code>StrippingTests</code> sẽ báo.</p>
+</main>
+</div>
+</body>
+</html>
