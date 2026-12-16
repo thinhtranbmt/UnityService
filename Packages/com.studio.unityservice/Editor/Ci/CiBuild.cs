@@ -46,6 +46,7 @@ namespace UnityService.Editor
             // -simulator: iOS Simulator build (restored to device SDK afterwards).
             bool simulator = target == "ios" && Array.IndexOf(args, "-simulator") >= 0;
             var sdkBefore = PlayerSettings.iOS.sdkVersion;
+            var archBefore = PlayerSettings.iOS.simulatorSdkArchitecture;
             if (simulator)
             {
                 PlayerSettings.iOS.sdkVersion = iOSSdkVersion.SimulatorSDK;
@@ -53,7 +54,10 @@ namespace UnityService.Editor
             }
             BuildReport report;
             try { report = BuildPipeline.BuildPlayer(options); }
-            finally { if (simulator) PlayerSettings.iOS.sdkVersion = sdkBefore; }
+            finally
+            {
+                if (simulator) { PlayerSettings.iOS.sdkVersion = sdkBefore; PlayerSettings.iOS.simulatorSdkArchitecture = archBefore; }
+            }
             foreach (var step in report.steps)
                 foreach (var m in step.messages)
                     if (m.type == LogType.Error || m.type == LogType.Exception)

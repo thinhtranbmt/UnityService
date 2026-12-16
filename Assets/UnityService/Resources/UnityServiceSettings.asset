@@ -36,5 +36,6 @@ MonoBehaviour:
   askOnCloudConflict: 0
   attRequestOnStart: 0
   umpDebugGeography: 0
+  umpTestDeviceIds: []
   attUsageDescription: This identifier will be used to deliver personalized ads to
     you.
