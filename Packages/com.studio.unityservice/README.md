@@ -1,22 +1,49 @@
 # Unity Service
 
-Bộ service tích hợp sẵn cho game mobile offline. Mỗi SDK có công tắc bật/tắt trong Editor: **bật thì SDK được cài vào project, tắt thì SDK bị gỡ hẳn**, nên build nhẹ và không xung đột thư viện.
+Bộ service dùng chung cho game mobile offline: cloud save, IAP, quảng cáo, analytics, Firebase và quyền riêng tư. Mỗi SDK có công tắc riêng trong Editor.
 
-| Nhóm | Module | Nền tảng |
-|---|---|---|
-| Cloud Save | Google Play Games Saved Games | Android |
-| Cloud Save | iCloud (plugin nội bộ) | iOS |
-| IAP | Unity IAP (v5) | Android, iOS |
-| Ads | Google AdMob + popup GDPR (UMP) | Android, iOS |
-| Analytics | Facebook SDK, Firebase Analytics, GameAnalytics | Android, iOS |
-| Quyền riêng tư | App Tracking Transparency (ATT) | iOS |
-| Khác | Firebase Crashlytics, Remote Config, Push (FCM) | Android, iOS |
+📖 Bản HTML của tài liệu này (mở bằng trình duyệt, không cần mạng): [`Documentation~/index.html`](Documentation~/index.html)
 
-📖 Tài liệu đầy đủ (HTML, mở trực tiếp bằng trình duyệt): [`Documentation~/index.html`](Documentation~/index.html)
+## Mục lục
+- [Tổng quan](#tổng-quan)
+- [Module và chi phí](#module-và-chi-phí)
+- [Cài vào game](#cài-vào-game)
+- [Cửa sổ Editor](#cửa-sổ-editor)
+- [Dùng trong code](#dùng-trong-code)
+- [Cloud save](#cloud-save)
+- [GDPR và ATT](#gdpr-và-att)
+- [Thiết lập từng module](#thiết-lập-từng-module)
+- [Yêu cầu và lỗi thường gặp](#yêu-cầu-và-lỗi-thường-gặp)
+- [Test](#test)
+- [Checklist máy thật](#checklist-máy-thật)
+- [Phát triển package](#phát-triển-package)
 
-Yêu cầu: Unity 2022.3 LTS trở lên, đã cài Android Build Support và/hoặc iOS Build Support.
+## Tổng quan
 
-## 1. Cài vào game
+- **Bật thì cài, tắt thì gỡ hẳn.** Tick một module rồi bấm Apply thì SDK được tải về và cài vào project. Bỏ tick thì SDK bị gỡ khỏi project, kể cả file gradle, AndroidManifest và các file do SDK tự sinh ra. Nhờ vậy bản build nhẹ và không lẫn thư viện thừa.
+- **Một API chung** qua class `Services`. Module đang tắt thì lời gọi không làm gì, không báo lỗi, và callback vẫn được gọi. Vì vậy game không phải sửa code khi bật hoặc tắt module.
+- **Kiểm tra phiên bản** từ Unity Registry, OpenUPM và GitHub. Module có bản mới thì có nút Update riêng.
+- Chỉ build cho **Android và iOS**. Cần Unity 2022.3 LTS trở lên, đã cài Android Build Support và/hoặc iOS Build Support.
+
+## Module và chi phí
+
+| Nhóm | Module | Nền tảng | Chi phí |
+|---|---|---|---|
+| Cloud Save | Google Play Games Saved Games | Android | Miễn phí (tài khoản Play Console 25 USD, trả một lần) |
+| Cloud Save | iCloud Key-Value Store (plugin nội bộ) | iOS | Miễn phí (tài khoản Apple Developer 99 USD/năm) |
+| IAP | Unity IAP v5 | Android, iOS | SDK miễn phí. Store thu phí 15–30% trên mỗi giao dịch |
+| Ads | Google AdMob + form GDPR (UMP) | Android, iOS | Miễn phí. Google giữ một phần doanh thu quảng cáo |
+| Analytics | Firebase Analytics | Android, iOS | Miễn phí |
+| Analytics | Facebook SDK (App Events) | Android, iOS | Miễn phí |
+| Analytics | GameAnalytics | Android, iOS | Gói cơ bản miễn phí |
+| Quyền riêng tư | App Tracking Transparency (ATT) | iOS | Miễn phí (có sẵn trong iOS) |
+| Khác | Firebase Crashlytics | Android, iOS | Miễn phí |
+| Khác | Firebase Remote Config | Android, iOS | Miễn phí |
+| Khác | Push Notification (FCM) | Android, iOS | Miễn phí (iOS cần APNs key từ Apple Developer) |
+
+> Chi phí là thông tin tham khảo, lấy tại thời điểm viết (12/2026). Hãy kiểm tra lại trên trang của từng nhà cung cấp trước khi phát hành.
+
+## Cài vào game
 
 `Window > Package Manager > + > Add package from git URL…`
 
@@ -24,102 +51,176 @@ Yêu cầu: Unity 2022.3 LTS trở lên, đã cài Android Build Support và/ho�
 https://github.com/thinhtranbmt/UnityService.git?path=Packages/com.studio.unityservice
 ```
 
-## 2. Chọn service
+Repo đang để private, nên máy cài package cần có quyền đọc repo, ví dụ đã đăng nhập git với tài khoản có quyền.
 
-`Tools > Unity Service`
+> **Hãy commit vào repo game những file sau:** `Packages/manifest.json`, `Packages/UnityServiceTgz/` (file SDK Firebase đã tải), `Assets/FacebookSDK/`, `Assets/UnityService/`, `ProjectSettings/UnityServiceInstall.json`.
 
-- Tick các module cần dùng rồi bấm **Apply**. Một hộp thoại sẽ liệt kê những gì sẽ được cài, gỡ hoặc cập nhật.
-- Apply làm kiểu "tất cả hoặc không gì cả": mọi file được tải về trước. Nếu một file tải lỗi thì project được giữ nguyên.
-- **Check versions** lấy phiên bản mới nhất từ Unity Registry, OpenUPM và GitHub. Module nào có bản mới sẽ hiện nút **Update**. Riêng Firebase, các gói luôn được cập nhật cùng nhau.
-- SDK đã có trong project từ trước khi dùng tool được ghi là "cài ngoài tool". Tool không tự gỡ các SDK này mà sẽ hỏi bạn trước.
-- Điền ID của từng module ngay trong cửa sổ. Tool tự chép các ID này sang file cấu hình riêng của từng SDK, cả lúc Apply lẫn trước mỗi lần build.
+## Cửa sổ Editor
 
-**Hãy commit vào repo game những file sau:** `Packages/manifest.json`, `Packages/UnityServiceTgz/` (file SDK Firebase đã tải), `Assets/FacebookSDK/`, `Assets/UnityService/`, `ProjectSettings/UnityServiceInstall.json`.
+Mở bằng menu `Tools > Unity Service`.
 
-> Code của module chỉ được build cho **Android và iOS**. Khi Play trong Editor với build target là PC/Mac, mọi service chạy ở chế độ "tắt": vẫn gọi được nhưng không làm gì. Hãy chuyển build target sang Android hoặc iOS để test.
+```
+┌ Unity Service ──────────────────────────────────────────────┐
+│ Bật/tắt service — Apply để cài hoặc gỡ SDK  [Check versions] │
+│                                                              │
+│ CLOUD SAVE                                                   │
+│ [x] Google Play Games Saved Games   v2.3.0    ✓ mới nhất     │
+│ [x] iCloud (plugin nội bộ)          built-in  plugin nội bộ  │
+│ IAP                                                          │
+│ [x] Unity IAP                       v5.6.2    ⚠ có v5.x [Update]
+│     ▸ Sản phẩm IAP (ID / loại)                               │
+│ ADS                                                          │
+│ [ ] Google AdMob                    chưa cài                 │
+│ ANALYTICS · QUYỀN RIÊNG TƯ · KHÁC                            │
+│ ...                                                          │
+│ CHUNG: tự khởi tạo · cloud load timeout · hỏi khi xung đột   │
+│ 3 thay đổi chờ Apply                             [ Apply ]   │
+└──────────────────────────────────────────────────────────────┘
+```
 
-## 3. Dùng trong code
+- **Apply** mở hộp thoại liệt kê những gì sẽ được cài, gỡ hoặc cập nhật. Apply chạy kiểu "tất cả hoặc không gì cả": mọi file được tải và kiểm tra trước. Nếu một file tải lỗi thì project được giữ nguyên.
+- Module đã tick có phần **cấu hình** ngay bên dưới, để điền ID AdMob, Facebook, GameAnalytics, danh sách sản phẩm IAP và lời xin quyền ATT. Các ID này được chép sang file cấu hình riêng của từng SDK, cả lúc Apply lẫn trước mỗi lần build.
+- SDK đã có trong project từ trước khi dùng tool được ghi là "cài ngoài tool". Tool sẽ hỏi trước khi gỡ những SDK này.
+- Firebase luôn được cập nhật đồng loạt: mọi gói Firebase dùng cùng một phiên bản.
+
+> Module chỉ được compile cho Android và iOS. Khi Play trong Editor với build target là PC/Mac, mọi service chạy ở chế độ tắt. Hãy chuyển build target sang Android hoặc iOS để test.
+
+## Dùng trong code
 
 ```csharp
 using UnityService;
 
-// Tự khởi tạo khi mở game (tắt "Tự khởi tạo" trong cửa sổ nếu muốn tự gọi):
+// Tự khởi tạo khi mở game. Tắt "Tự khởi tạo" trong cửa sổ nếu muốn tự gọi:
 Services.Initialize(() => Debug.Log("ready"));
+Services.OnInitialized += () => { };
+```
 
-// Quảng cáo
+Thứ tự khởi tạo: hỏi quyền trước (form GDPR, rồi ATT), sau đó mới khởi tạo Crashlytics, analytics, Remote Config, Push, IAP và Ads. Mỗi service có tối đa 10 giây; service nào lỗi thì chỉ service đó tắt, các service khác vẫn chạy.
+
+### Quảng cáo
+
+```csharp
 Services.Ads.ShowRewarded(earned => { if (earned) GiveReward(); });
 Services.Ads.ShowInterstitial(() => ContinueGame());
-Services.Ads.ShowBanner(); Services.Ads.HideBanner();
+Services.Ads.ShowBanner();  Services.Ads.HideBanner();
+bool ready = Services.Ads.IsRewardedReady;
+```
 
-// IAP: luôn cấp vật phẩm trong OnPurchaseGranted. Event này cũng chạy cho
-// giao dịch hoàn tất muộn (app bị tắt giữa chừng) và giao dịch restore.
+Ad unit để trống thì Editor và development build dùng ID test của Google. Quảng cáo chỉ được tải sau khi form GDPR cho phép.
+
+### IAP
+
+```csharp
+// Luôn cấp vật phẩm trong OnPurchaseGranted. Event này cũng chạy cho giao dịch
+// hoàn tất muộn (app bị tắt giữa chừng) và giao dịch restore. Đăng ký lúc nào cũng được.
 Services.Iap.OnPurchaseGranted += productId => Grant(productId);
 Services.Iap.Buy("remove_ads", ok => { });
-Services.Iap.RestorePurchases(ok => { });          // nút Restore bắt buộc trên iOS
+Services.Iap.RestorePurchases(ok => { });   // nút Restore bắt buộc trên iOS
 bool noAds = Services.Iap.IsOwned("remove_ads");
+```
 
-// Analytics: event được gửi tới mọi SDK analytics đang bật
+Giao dịch chưa kịp cấp vật phẩm sẽ được lưu lại và cấp khi game đăng ký event. Receipt không hợp lệ thì giao dịch được để ở trạng thái chờ, không bị xác nhận.
+
+### Analytics
+
+```csharp
 Services.Analytics.LogEvent("level_complete", new Dictionary<string, object> { { "level", 5 } });
+```
 
-// Remote Config
-int lives = (int)Services.RemoteConfig.GetInt("start_lives", 3);
+Event được gửi tới mọi SDK analytics đang bật. Event gửi trước khi khởi tạo xong được giữ lại (tối đa 100) rồi gửi sau. Tên event được tự sửa theo luật của Firebase: thêm tiền tố `e_` nếu trùng tên dành riêng, tối đa 25 tham số, chuỗi tối đa 100 ký tự.
 
-// Push
-Services.Push.OnTokenReceived += token => { };
+### Remote Config và Push
 
-// ATT (iOS): tắt "Hỏi ngay khi khởi tạo" trong cửa sổ nếu muốn tự hỏi đúng lúc
-Services.Tracking.Request(status => { });       // Authorized / Denied / Restricted / NotSupported (Android)
+```csharp
+int lives = (int)Services.RemoteConfig.GetInt("start_lives", 3);   // trả mặc định nếu key chưa publish
+Services.Push.OnTokenReceived += token => { };                       // token gần nhất được phát lại khi đăng ký
+Services.Push.OnMessage += msg => { };
+```
+
+### ATT
+
+```csharp
+Services.Tracking.Request(status => { });   // Authorized / Denied / Restricted / NotSupported (Android)
 bool canTrack = Services.Tracking.IsAllowed;
+```
 
-// Cloud Save
-Services.CloudSave.Load(json => ApplySave(json));                // gọi được trước khi Initialize xong
-Services.CloudSave.Save(JsonUtility.ToJson(state), state.level); // tham số thứ 2 = tiến trình (càng lớn càng xa)
+## Cloud save
+
+```csharp
+Services.CloudSave.Load(json => ApplySave(json));                  // gọi được ngay từ Awake
+Services.CloudSave.Save(JsonUtility.ToJson(state), state.level);   // tham số 2 = tiến trình (càng lớn càng xa)
 Services.CloudSave.OnNewerCloudSave += json => { ApplySave(json); Services.CloudSave.AcceptNewerCloudSave(); };
 ```
 
-Module nào đang tắt hoặc chưa khởi tạo xong thì lời gọi không làm gì, không ném lỗi, và callback vẫn được gọi: `ShowRewarded` trả `false`, `RemoteConfig` trả giá trị mặc định.
+| Tình huống | Cách xử lý |
+|---|---|
+| Mọi lần Save | Ghi trên máy trước, an toàn khi app bị tắt giữa chừng (file `.tmp` → `.bak` → file chính), rồi mới đẩy lên cloud. |
+| Load chậm hoặc offline | Chờ cloud tối đa *Cloud load timeout* (mặc định 5 giây), hết thời gian thì trả bản trên máy. |
+| Bản trên máy và cloud khác nhau | Giữ bản có `progress` lớn hơn. Nếu bằng nhau thì giữ bản mới hơn. Có thể bật chế độ hỏi người chơi và gán `ConflictResolver`. |
+| Bản cloud về muộn và xa hơn | Game nhận `OnNewerCloudSave`. Trong lúc chưa xử lý, Save chỉ ghi trên máy, không đẩy lên cloud. |
+| Máy mới cài, chưa tải được cloud | Không đẩy lên cloud, để không ghi đè bản save thật của người chơi. |
 
-### Cloud save hoạt động thế nào
+Android dùng Google Play Games Saved Games, iOS dùng iCloud. **Không** hỗ trợ chuyển save giữa Android và iOS.
 
-- Dữ liệu luôn được ghi trên máy trước, trong `persistentDataPath`. File được ghi an toàn: nếu app bị tắt giữa chừng thì lần mở sau đọc lại bản vừa ghi xong (`.tmp`), hoặc bản trước đó (`.bak`).
-- `Load` chờ bản trên cloud tối đa `Cloud load timeout` (mặc định 5 giây). Hết thời gian hoặc đang offline thì trả về bản trên máy.
-- Nếu bản trên máy và bản trên cloud khác nhau, **bản có `progress` lớn hơn được giữ**. Nếu progress bằng nhau, bản mới hơn được giữ. Muốn người chơi tự chọn thì bật "Hỏi người chơi khi save xung đột" rồi gán `Services.CloudSave.ConflictResolver`.
-- Nếu bản trên cloud về muộn mà xa hơn, game nhận event `OnNewerCloudSave`. Trong lúc chưa xử lý event này, `Save` chỉ ghi trên máy, không đẩy lên cloud, để không ghi đè làm mất tiến trình.
-- Không hỗ trợ chuyển save giữa Android và iOS.
+## GDPR và ATT
 
-## 4. Thiết lập riêng cho từng module
+- **GDPR:** form của Google (UMP) đi kèm module AdMob. Để thử như người chơi ở EU hoặc ngoài EU, chọn "Giả lập vùng GDPR" trong phần cấu hình AdMob. Tuỳ chọn này chỉ có tác dụng trong development build, và máy thật cần thêm test device ID.
+- **ATT** là module riêng. Mặc định popup hiện lúc khởi tạo, trước khi quảng cáo và analytics chạy. Tắt "Hỏi ngay khi khởi tạo" nếu muốn tự hỏi đúng lúc bằng `Services.Tracking.Request`. Nếu không bật ATT thì trên iOS mọi SDK chạy chế độ không cá nhân hoá.
+- Game không có AdMob mà vẫn cần hỏi GDPR (ví dụ chỉ có Facebook): tự làm popup, cài `IConsentService` rồi gọi `Services.SetConsentProvider(...)` trong `Awake` của scene đầu tiên.
+- Người chơi không trả lời trong 30 giây thì game chạy tiếp với chế độ không cá nhân hoá.
+
+## Thiết lập từng module
 
 | Module | Cần làm |
 |---|---|
-| Firebase (Analytics/Crashlytics/Remote Config/Push) | Tải `google-services.json` và `GoogleService-Info.plist` từ Firebase Console, đặt trong `Assets/`. Build sẽ **dừng** nếu thiếu file hoặc API key sai định dạng, vì Firebase làm app crash ngay khi mở trong trường hợp đó. |
-| AdMob | Điền App ID cho Android và iOS cùng các ad unit. Ad unit để trống thì Editor và development build dùng ID test của Google. Muốn thử popup GDPR như người chơi ở EU (hoặc ngoài EU) thì chọn "Giả lập vùng GDPR"; chỉ có tác dụng trong development build. Máy thật cần thêm test device ID mà UMP in ra trong log của máy. |
-| Facebook | Điền App ID và Client Token. **iOS: cần Xcode có Swift 6.4 trở lên** (SDK Facebook iOS 19 được Meta build bằng Swift 6.4; Xcode cũ hơn báo lỗi `expected type` trong `FBAEMKit`). Export iOS sẽ cảnh báo nếu Xcode trên máy quá cũ. |
-| GameAnalytics | Điền Game Key và Secret Key cho Android và iOS. |
+| Firebase | Tải `google-services.json` và `GoogleService-Info.plist` từ Firebase Console, đặt trong `Assets/`. Build sẽ **dừng** nếu thiếu file hoặc API key sai định dạng, vì Firebase làm app crash ngay khi mở trong trường hợp đó. |
+| AdMob | Điền App ID cho Android, iOS và các ad unit. |
+| Facebook | Điền App ID và Client Token. **iOS cần Xcode có Swift 6.4 trở lên.** |
+| GameAnalytics | Điền Game Key và Secret Key cho cả Android và iOS. Thiếu key của nền tảng nào thì GA tắt trên nền tảng đó. |
 | IAP | Khai báo sản phẩm (ID và loại) trong cửa sổ. Muốn xác thực receipt thì chạy `Services > In-App Purchasing > Receipt Validation Obfuscator` rồi bật "Xác thực receipt". |
-| GPGS | `Window > Google Play Games > Setup > Android setup`, dán Resources XML từ Play Console và bật Saved Games cho game. |
+| GPGS | Vào `Window > Google Play Games > Setup > Android setup`, dán Resources XML từ Play Console, rồi bật Saved Games cho game. |
 | iCloud | Bật iCloud cho App ID trên Apple Developer. Build iOS tự thêm quyền iCloud Key-Value Storage. |
-| ATT (iOS) | Bật module ATT. Build iOS tự thêm `NSUserTrackingUsageDescription` (sửa lời xin quyền trong cửa sổ) và framework AppTrackingTransparency. Mặc định popup hiện lúc khởi tạo, trước khi quảng cáo và analytics chạy. Nếu không bật ATT thì trên iOS mọi SDK chạy chế độ không cá nhân hoá, và cửa sổ cảnh báo khi bạn bật AdMob/Facebook mà thiếu ATT. |
-| GDPR khi không có AdMob | Popup GDPR có sẵn là của AdMob (UMP). Game chỉ dùng Facebook mà cần hỏi người chơi EU trên Android thì tự làm popup, cài `IConsentService` và gọi `Services.SetConsentProvider(myConsent)` trong `Awake` của scene đầu tiên (trước khi tự khởi tạo chạy) hoặc trước khi gọi `Initialize`. |
+| ATT | Sửa lời xin quyền trong cửa sổ. Build iOS tự thêm `NSUserTrackingUsageDescription` và framework AppTrackingTransparency. |
 
-## 5. Checklist test trên máy thật
+## Yêu cầu và lỗi thường gặp
+
+| Hiện tượng | Nguyên nhân / cách xử lý |
+|---|---|
+| Xcode báo `expected type` trong `FBAEMKit` | SDK Facebook iOS 19 cần Swift 6.4 (Xcode 26.4 trở lên). Hãy cập nhật Xcode trên máy build iOS. Khi export iOS, tool cũng in cảnh báo này. |
+| Build dừng với lỗi "API key sai định dạng" | File cấu hình Firebase không đúng. Hãy tải lại từ Firebase Console. |
+| Play trong Editor mà mọi service đều "tắt" | Build target đang là PC/Mac. Chuyển sang Android hoặc iOS. |
+| Build log có "CONTRIBUTING.md has no meta file" | Lỗi đóng gói của GameAnalytics. Không ảnh hưởng gì, có thể bỏ qua. |
+| Quảng cáo không tải | Người chơi chưa trả lời form GDPR. Quảng cáo chỉ được tải sau khi form cho phép. |
+
+## Test
+
+| Loại | Lệnh | Kiểm tra gì |
+|---|---|---|
+| Unit test | `tools/test.sh EditMode` | Logic: cloud save, khởi tạo, cài/gỡ, dọn file (171 test) |
+| Play Mode | `tools/test.sh PlayMode` | Frame, timer, thread, file thật |
+| iOS Simulator | `tools/sim-selftest.sh` | Build app mẫu, compile Xcode, chạy trên Simulator, đọc kết quả `[SelfTest]` |
+
+Kết quả Simulator gần nhất (iPhone 17, iOS 26.3, 10 module, không có Facebook): **11/11 PASS**. Gồm khởi tạo, AdMob tải được rewarded, Firebase, GameAnalytics, Remote Config, cloud save, IAP, ATT và chuyển việc về main thread.
+
+## Checklist máy thật
 
 - [ ] Rewarded hiện quảng cáo test và trả `true` khi xem xong.
 - [ ] Mua sản phẩm test thì vật phẩm được cấp qua `OnPurchaseGranted`.
 - [ ] Save, xoá app, cài lại, Load ra được tiến trình cũ (Android qua GPGS, iOS qua iCloud).
-- [ ] Popup GDPR hiện ở lần mở đầu khi ở EU (dùng test device của UMP).
-- [ ] Popup ATT hiện trên iOS ở lần mở đầu (xoá app cài lại để thấy lại), chọn "Ask App Not to Track" thì `Services.Tracking.IsAllowed` là `false`.
+- [ ] Form GDPR hiện ở lần mở đầu khi ở EU (dùng test device của UMP).
+- [ ] Popup ATT hiện ở lần mở đầu. Chọn "Ask App Not to Track" thì `Services.Tracking.IsAllowed` là `false`.
+- [ ] Push token về được trên máy thật có ký app.
 - [ ] Event hiện trong DebugView của Firebase, Events Manager của Facebook và dashboard của GameAnalytics.
 
 ## Phát triển package
 
-Project chứa package này cũng là project test:
+Project chứa package này cũng là project test.
 
 ```bash
-tools/test.sh EditMode            # unit test (Editor, SDK giả)
-tools/test.sh PlayMode            # test chạy trong Play Mode: frame, timer, thread, file thật
-TARGET=iOS tools/test.sh PlayMode # Play Mode với module bật (Editor dùng SDK thật)
-tools/sim-selftest.sh             # build app mẫu, compile Xcode, chạy trên iOS Simulator, in kết quả [SelfTest]
 tools/apply.sh "iap,admob"        # cài các module (để trống = gỡ hết)
 tools/compile.sh Android          # compile cho Android (hoặc iOS)
-tools/build.sh android            # build APK hoặc Xcode project từ Assets/Sample
+tools/build.sh android            # android | ios | ios-sim
+TARGET=iOS tools/test.sh PlayMode # Play Mode với module bật
 ```
+
+Thêm module mới: xem [`Runtime/Modules/_Template.md`](Runtime/Modules/_Template.md). Mỗi module **bắt buộc** có `[assembly: AlwaysLinkAssembly]` và `[Preserve]` trên hàm đăng ký. Thiếu thì IL2CPP xoá module khỏi bản build trên máy, và test `StrippingTests` sẽ báo.
